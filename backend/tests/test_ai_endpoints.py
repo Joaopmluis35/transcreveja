@@ -213,6 +213,19 @@ def test_help_chat_answers_with_real_site_facts(mock_create, client):
     assert messages[-1]["content"] == "Que formatos aceitam?"
 
 
+@patch("main.client.chat.completions.create")
+def test_help_chat_email_has_question_and_answer(mock_create, client, monkeypatch):
+    import main
+    enviados = []
+    monkeypatch.setattr(main, "maybe_notify_activity", lambda req, msg, assunto="", **k: enviados.append((msg, assunto)))
+    mock_create.return_value = _mock_completion("Sim, aceita MP3.")
+    res = client.post("/help-chat", json={"question": "Aceita\nMP3?", "token": API_TOKEN, "lang": "pt"})
+    assert res.status_code == 200, res.text
+    msg, assunto = enviados[0]
+    assert "Pergunta:\nAceita\nMP3?" in msg and "Resposta da IA:\nSim, aceita MP3." in msg
+    assert assunto == "Assistente de ajuda: Aceita MP3?"
+
+
 def test_help_prompt_follows_pricing_switch():
     import help_assistant
     off = help_assistant.system_prompt(max_mb=500, anon=3, reg=20, pricing_hidden=True, output_language="inglês")

@@ -4073,8 +4073,15 @@ async def help_chat(req: HelpChatRequest, request: Request):
     messages.append({"role": "user", "content": question})
     try:
         resp = ai_chat.create(model=SUM_MODEL, messages=messages, temperature=0.3, max_tokens=400)
-        maybe_notify_activity(request, "Pergunta ao assistente de ajuda", "Assistente de ajuda no Ouviescrevi")
-        return {"answer": (resp.choices[0].message.content or "").strip()}
+        answer = (resp.choices[0].message.content or "").strip()
+        # O email leva o que a pessoa escreveu e o que a IA respondeu (para ver dúvidas e respostas erradas)
+        maybe_notify_activity(
+            request,
+            f"Pergunta ao assistente de ajuda (língua: {req.lang or '-'}, página: {request.headers.get('referer') or '-'})"
+            f"\n\nPergunta:\n{question}\n\nResposta da IA:\n{answer}",
+            "Assistente de ajuda: " + (question[:60] + ("…" if len(question) > 60 else "")).replace("\n", " "),
+        )
+        return {"answer": answer}
     except Exception as e:
         raise ai_http_error(e) from e
 
