@@ -37,6 +37,7 @@
     "box-shadow:0 10px 28px rgba(15,23,42,.28);cursor:pointer}" +
     ".fab .orb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--o);color:#1e293b;font-size:18px}" +
     ".fab[aria-expanded=true] .lbl{display:none}.fab[aria-expanded=true]{padding:10px}" +
+    "@media (max-width:640px){.fab{padding:8px}.fab .lbl{display:none}.fab .orb{width:40px;height:40px;font-size:20px}}" +
     "button:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:2px}" +
     ".panel{position:fixed;right:16px;bottom:76px;z-index:2147483001;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px));" +
     "display:flex;flex-direction:column;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:20px;" +
@@ -98,7 +99,9 @@
     var style = el("style");
     style.textContent = css;
     root.appendChild(style);
-    var up = !!doc.getElementById("fabSugestao");   // na página inicial há o botão de sugestões no mesmo canto
+    // O assistente substitui o botão de sugestões da página inicial (ocupava o mesmo canto do ecrã).
+    // shortcut: tira-o daqui em vez de o apagar das 5 páginas iniciais; apagar o HTML e o suggestion-fab.js quando ninguém estiver a mexer nelas.
+    ["fabSugestao", "sugestaoPanel"].forEach(function (id) { var n = doc.getElementById(id); if (n) n.remove(); });
 
     var fab = el("button", "fab");
     fab.type = "button";
@@ -138,11 +141,11 @@
     root.append(panel, fab);
     doc.body.appendChild(host);
 
-    // Sobe por cima do aviso de cookies (enquanto estiver aberto) e do botão de sugestões da página inicial.
+    // Sobe por cima do aviso de cookies (enquanto estiver aberto).
     function place() {
       var banner = doc.querySelector(".oe-cookie-banner");
       var extra = banner && !banner.hidden && banner.offsetHeight ? banner.offsetHeight : 0;
-      var base = (up ? 84 : 16) + extra;
+      var base = 16 + extra;
       fab.style.bottom = base + "px";
       panel.style.bottom = base + 66 + "px";
       // nunca sobe por cima do cabeçalho do site (~72 px) nem fica mais baixo do que 280 px
@@ -150,6 +153,8 @@
     }
     place();
     global.addEventListener("resize", place);
+    // o aviso de cookies pode aparecer depois do assistente
+    if (global.MutationObserver) new MutationObserver(place).observe(doc.body, { childList: true });
     doc.addEventListener("click", function () { global.setTimeout(place, 50); }, true);
 
     var history = [];
