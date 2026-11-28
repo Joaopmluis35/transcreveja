@@ -37,7 +37,9 @@
     "box-shadow:0 10px 28px rgba(15,23,42,.28);cursor:pointer}" +
     ".fab .orb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--o);color:#1e293b;font-size:18px}" +
     ".fab[aria-expanded=true] .lbl{display:none}.fab[aria-expanded=true]{padding:10px}" +
-    "@media (max-width:640px){.fab{padding:8px}.fab .lbl{display:none}.fab .orb{width:40px;height:40px;font-size:20px}}" +
+    ".fab .short{display:none}" +
+    "@media (max-width:640px){.fab{padding:7px 14px 7px 7px;gap:8px}.fab .lbl{display:none}.fab .orb{width:40px;height:40px;font-size:20px}" +
+    ".fab .short{display:inline;font:800 17px/1 system-ui,sans-serif;letter-spacing:.04em}.fab[aria-expanded=true] .short{display:none}.fab[aria-expanded=true]{padding:7px}}" +
     "button:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:2px}" +
     ".panel{position:fixed;right:16px;bottom:76px;z-index:2147483001;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px));" +
     "display:flex;flex-direction:column;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:20px;" +
@@ -108,7 +110,8 @@
     fab.setAttribute("aria-expanded", "false");
     fab.setAttribute("aria-controls", "oeHelpPanel");
     fab.setAttribute("aria-label", L.open);
-    fab.append(el("span", "orb", "✨"), el("span", "lbl", L.open));
+    // no telemóvel só cabe a sigla («IA», «AI», «KI»), que é a 1.ª palavra do subtítulo
+    fab.append(el("span", "orb", "✨"), el("span", "lbl", L.open), el("span", "short", L.sub.split(" ")[0]));
 
     var panel = el("section", "panel");
     panel.id = "oeHelpPanel";
