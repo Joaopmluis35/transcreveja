@@ -1148,7 +1148,7 @@
     if (document.body && document.body.dataset.help === "off") return;
     if (document.querySelector('script[data-oe-help="1"]')) return;
     var s = document.createElement("script");
-    s.src = "/js/help-assistant.js?v=1";
+    s.src = "/js/help-assistant.js?v=2";
     s.defer = true;
     s.dataset.oeHelp = "1";
     document.head.appendChild(s);

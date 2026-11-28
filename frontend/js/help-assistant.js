@@ -1,42 +1,76 @@
 /* Assistente de ajuda (28/11): bolha «Ajuda» no canto de cada página. Pergunta ao /help-chat da API, que só responde
-   sobre o Ouviescrevi com os limites e preços reais. Carregado pelo ouviescrevi-ui.js (mountHelpAssistant). */
+   sobre o Ouviescrevi com os limites e preços reais. Carregado pelo ouviescrevi-ui.js (mountHelpAssistant).
+   v2: aspeto de conversa com IA (avatar, sugestões rápidas), «a escrever…» animado com mensagens que mudam enquanto
+   espera (o servidor grátis pode demorar ~1 min a acordar) e a resposta a aparecer aos poucos. */
 (function (global) {
   "use strict";
   if (global.OuviescreviHelp) return;
   var doc = global.document;
   var lang = ((doc.documentElement.getAttribute("lang") || "pt").slice(0, 2) || "pt").toLowerCase();
   var T = {
-    pt: { open: "Ajuda", title: "Assistente do Ouviescrevi", hello: "Olá! Pergunta-me como transcrever, que formatos aceitamos, limites, privacidade…", ph: "Escreve a tua pergunta…", send: "Enviar", close: "Fechar", thinking: "A pensar… (a primeira resposta pode demorar até 1 minuto)", err: "Não consegui responder agora. Tenta outra vez ou escreve para ouviescrevi@gmail.com.", note: "Respostas da IA: podem ter erros. Não escrevas dados pessoais." },
-    en: { open: "Help", title: "Ouviescrevi assistant", hello: "Hi! Ask me how to transcribe, which formats we accept, limits, privacy…", ph: "Type your question…", send: "Send", close: "Close", thinking: "Thinking… (the first answer can take up to 1 minute)", err: "I couldn't answer right now. Try again or email ouviescrevi@gmail.com.", note: "AI answers may contain mistakes. Don't share personal data." },
-    es: { open: "Ayuda", title: "Asistente de Ouviescrevi", hello: "¡Hola! Pregúntame cómo transcribir, qué formatos aceptamos, límites, privacidad…", ph: "Escribe tu pregunta…", send: "Enviar", close: "Cerrar", thinking: "Pensando… (la primera respuesta puede tardar hasta 1 minuto)", err: "No he podido responder ahora. Inténtalo de nuevo o escribe a ouviescrevi@gmail.com.", note: "Respuestas de IA: pueden tener errores. No escribas datos personales." },
-    fr: { open: "Aide", title: "Assistant Ouviescrevi", hello: "Bonjour ! Demandez-moi comment transcrire, les formats acceptés, les limites, la confidentialité…", ph: "Écrivez votre question…", send: "Envoyer", close: "Fermer", thinking: "Réflexion… (la première réponse peut prendre jusqu'à 1 minute)", err: "Je n'ai pas pu répondre. Réessayez ou écrivez à ouviescrevi@gmail.com.", note: "Réponses de l'IA : elles peuvent contenir des erreurs. N'écrivez pas de données personnelles." },
-    de: { open: "Hilfe", title: "Ouviescrevi-Assistent", hello: "Hallo! Frag mich, wie man transkribiert, welche Formate wir annehmen, Limits, Datenschutz…", ph: "Deine Frage…", send: "Senden", close: "Schließen", thinking: "Denke nach… (die erste Antwort kann bis zu 1 Minute dauern)", err: "Ich konnte gerade nicht antworten. Versuch es erneut oder schreib an ouviescrevi@gmail.com.", note: "KI-Antworten können Fehler enthalten. Gib keine persönlichen Daten ein." }
+    pt: { open: "Pergunta à IA", title: "Assistente Ouviescrevi", sub: "IA · responde em segundos", hello: "Olá! 👋 Sou o assistente do Ouviescrevi. Em que posso ajudar?", ph: "Escreve a tua pergunta…", send: "Enviar", close: "Fechar", err: "Não consegui responder agora. Tenta outra vez ou escreve para ouviescrevi@gmail.com.", note: "Respostas da IA: podem ter erros. Não escrevas dados pessoais.",
+          wait: ["A pensar…", "A procurar a melhor resposta…", "Quase pronto…", "O servidor está a acordar, só mais um pouco…", "Ainda aqui! A primeira resposta do dia pode levar até 1 minuto."],
+          chips: ["É grátis?", "Que formatos aceitam?", "Os meus ficheiros ficam guardados?", "Como transcrevo um vídeo?"] },
+    en: { open: "Ask the AI", title: "Ouviescrevi assistant", sub: "AI · answers in seconds", hello: "Hi! 👋 I'm the Ouviescrevi assistant. How can I help?", ph: "Type your question…", send: "Send", close: "Close", err: "I couldn't answer right now. Try again or email ouviescrevi@gmail.com.", note: "AI answers may contain mistakes. Don't share personal data.",
+          wait: ["Thinking…", "Looking for the best answer…", "Almost there…", "The server is waking up, just a moment…", "Still here! The first answer of the day can take up to 1 minute."],
+          chips: ["Is it free?", "Which formats do you accept?", "Are my files stored?", "How do I transcribe a video?"] },
+    es: { open: "Pregunta a la IA", title: "Asistente Ouviescrevi", sub: "IA · responde en segundos", hello: "¡Hola! 👋 Soy el asistente de Ouviescrevi. ¿En qué te ayudo?", ph: "Escribe tu pregunta…", send: "Enviar", close: "Cerrar", err: "No he podido responder ahora. Inténtalo de nuevo o escribe a ouviescrevi@gmail.com.", note: "Respuestas de IA: pueden tener errores. No escribas datos personales.",
+          wait: ["Pensando…", "Buscando la mejor respuesta…", "Casi listo…", "El servidor se está despertando, un momento…", "¡Sigo aquí! La primera respuesta del día puede tardar hasta 1 minuto."],
+          chips: ["¿Es gratis?", "¿Qué formatos aceptáis?", "¿Se guardan mis archivos?", "¿Cómo transcribo un vídeo?"] },
+    fr: { open: "Demander à l'IA", title: "Assistant Ouviescrevi", sub: "IA · répond en quelques secondes", hello: "Bonjour ! 👋 Je suis l'assistant d'Ouviescrevi. Comment puis-je aider ?", ph: "Écrivez votre question…", send: "Envoyer", close: "Fermer", err: "Je n'ai pas pu répondre. Réessayez ou écrivez à ouviescrevi@gmail.com.", note: "Réponses de l'IA : elles peuvent contenir des erreurs. N'écrivez pas de données personnelles.",
+          wait: ["Réflexion…", "Je cherche la meilleure réponse…", "Presque prêt…", "Le serveur se réveille, encore un instant…", "Toujours là ! La première réponse du jour peut prendre jusqu'à 1 minute."],
+          chips: ["C'est gratuit ?", "Quels formats acceptez-vous ?", "Mes fichiers sont-ils conservés ?", "Comment transcrire une vidéo ?"] },
+    de: { open: "KI fragen", title: "Ouviescrevi-Assistent", sub: "KI · antwortet in Sekunden", hello: "Hallo! 👋 Ich bin der Ouviescrevi-Assistent. Wie kann ich helfen?", ph: "Deine Frage…", send: "Senden", close: "Schließen", err: "Ich konnte gerade nicht antworten. Versuch es erneut oder schreib an ouviescrevi@gmail.com.", note: "KI-Antworten können Fehler enthalten. Gib keine persönlichen Daten ein.",
+          wait: ["Denke nach…", "Suche die beste Antwort…", "Gleich fertig…", "Der Server wacht auf, einen Moment…", "Noch da! Die erste Antwort des Tages kann bis zu 1 Minute dauern."],
+          chips: ["Ist es kostenlos?", "Welche Formate gehen?", "Werden meine Dateien gespeichert?", "Wie transkribiere ich ein Video?"] }
   };
   if (!T[lang]) lang = "pt";   // língua desconhecida: português
   var L = T[lang];
+  var calm = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var css =
-    ".oe-help-fab{position:fixed;right:16px;bottom:16px;z-index:9990;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;" +
-    "padding:12px 18px;background:var(--oe-purple,#1d4a8f);color:#fff;font:600 15px/1 system-ui,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.25);cursor:pointer}" +
-    ".oe-help-fab:focus-visible,.oe-help-panel button:focus-visible,.oe-help-panel textarea:focus-visible{outline:3px solid var(--oe-gradient,#fd8c32);outline-offset:2px}" +
-    ".oe-help-panel{position:fixed;right:16px;bottom:76px;z-index:9991;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 110px));" +
-    "display:flex;flex-direction:column;background:var(--oe-surface,#fff);color:var(--oe-text,#1e293b);border:1px solid var(--oe-border,#e2e8f0);" +
-    "border-radius:16px;box-shadow:0 10px 40px rgba(15,23,42,.18);font:15px/1.45 system-ui,sans-serif;overflow:hidden}" +
-    ".oe-help-panel[hidden]{display:none}" +
-    ".oe-help-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:var(--oe-purple-dark,#0f2a4f);color:#fff}" +
-    ".oe-help-head h2{margin:0;font-size:15px;color:#fff}" +
-    ".oe-help-head button{border:0;background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:4px 8px}" +
-    ".oe-help-log{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}" +
-    ".oe-help-msg{padding:8px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;word-wrap:break-word}" +
-    ".oe-help-msg.bot{background:color-mix(in srgb,var(--oe-purple,#1d4a8f) 10%,var(--oe-surface,#fff));align-self:flex-start}.oe-help-msg.me{background:var(--oe-purple,#1d4a8f);color:#fff;align-self:flex-end}" +
-    ".oe-help-status{padding:0 14px 6px;color:var(--oe-text-muted,#64748b);font-size:13px;min-height:1em}" +
-    ".oe-help-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--oe-border,#e2e8f0)}" +
-    ".oe-help-form textarea{flex:1;resize:none;min-height:40px;max-height:96px;padding:8px 10px;border:1px solid var(--oe-border,#e2e8f0);border-radius:10px;font:inherit;color:inherit;background:inherit}" +
-    ".oe-help-form button{border:0;border-radius:10px;padding:0 14px;background:var(--oe-gradient,#fd8c32);color:#1e293b;font-weight:700;cursor:pointer}" +
-    ".oe-help-form button[disabled]{opacity:.6;cursor:wait}" +
-    ".oe-help-note{margin:0;padding:0 14px 10px;color:var(--oe-text-muted,#64748b);font-size:13px}" +
-    
-    "@media (prefers-reduced-motion:no-preference){.oe-help-fab{transition:transform .15s}.oe-help-fab:hover{transform:translateY(-2px)}}";
+    ":host{--a:var(--oe-purple,#1d4a8f);--ad:var(--oe-purple-dark,#0f2a4f);--o:var(--oe-gradient,#fd8c32);--s:var(--oe-surface,#fff);" +
+    "--t:var(--oe-text,#1e293b);--m:var(--oe-text-muted,#64748b);--b:var(--oe-border,#e2e8f0)}" +
+    "*{box-sizing:border-box}" +
+    ".fab{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;" +
+    "padding:10px 18px 10px 10px;background:linear-gradient(135deg,var(--a),var(--ad));color:#fff;font:600 15px/1 system-ui,sans-serif;" +
+    "box-shadow:0 10px 28px rgba(15,23,42,.28);cursor:pointer}" +
+    ".fab .orb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--o);color:#1e293b;font-size:18px}" +
+    ".fab[aria-expanded=true] .lbl{display:none}.fab[aria-expanded=true]{padding:10px}" +
+    "button:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:2px}" +
+    ".panel{position:fixed;right:16px;bottom:76px;z-index:2147483001;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px));" +
+    "display:flex;flex-direction:column;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:20px;" +
+    "box-shadow:0 24px 60px rgba(15,23,42,.25);font:15px/1.5 system-ui,sans-serif;overflow:hidden;transform-origin:bottom right}" +
+    ".panel[hidden]{display:none}" +
+    ".head{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;background:linear-gradient(135deg,var(--a),var(--ad));color:#fff}" +
+    ".head .orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--o);color:#1e293b;font-size:20px;flex:none;position:relative}" +
+    ".head .orb::after{content:'';position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid var(--ad)}" +
+    ".head .who{flex:1;min-width:0}.head h2{margin:0;font-size:16px;line-height:1.2;color:#fff}.head p{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.8)}" +
+    ".head button{border:0;background:rgba(255,255,255,.12);color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}" +
+    ".log{flex:1;overflow:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}" +
+    ".row{display:flex;gap:8px;align-items:flex-end}.row.me{justify-content:flex-end}" +
+    ".av{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--o);color:#1e293b;font-size:14px}" +
+    ".msg{padding:10px 14px;border-radius:18px;max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere}" +
+    ".bot .msg{background:color-mix(in srgb,var(--a) 9%,var(--s));border-bottom-left-radius:6px}" +
+    ".me .msg{background:var(--a);color:#fff;border-bottom-right-radius:6px}" +
+    ".typing{display:inline-flex;gap:5px;align-items:center;padding:4px 0}" +
+    ".typing i{width:8px;height:8px;border-radius:50%;background:var(--a);opacity:.35;animation:dot 1.2s infinite}" +
+    ".typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}" +
+    ".wait{display:block;margin-top:6px;font-size:13px;color:var(--m)}" +
+    "@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}" +
+    ".chips[hidden]{display:none}.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 10px 50px}" +
+    ".chips button{border:1px solid color-mix(in srgb,var(--a) 35%,var(--b));background:var(--s);color:var(--a);border-radius:999px;" +
+    "padding:7px 12px;font:500 14px/1.2 system-ui,sans-serif;cursor:pointer}" +
+    ".chips button:hover{background:color-mix(in srgb,var(--a) 8%,var(--s))}" +
+    ".form{display:flex;gap:8px;align-items:flex-end;margin:0 12px;padding:8px;border:1px solid var(--b);border-radius:16px;background:var(--s)}" +
+    ".form:focus-within{border-color:var(--a)}" +
+    ".form textarea{flex:1;resize:none;border:0;outline:0;min-height:24px;max-height:110px;padding:6px 6px;font:inherit;color:inherit;background:transparent}" +
+    ".form button{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--o);color:#1e293b;font-size:18px;font-weight:700;cursor:pointer}" +
+    ".form button[disabled]{opacity:.5;cursor:default}" +
+    ".note{margin:0;padding:8px 16px 12px;color:var(--m);font-size:12.5px;text-align:center}" +
+    "@media (prefers-reduced-motion:no-preference){.panel:not([hidden]){animation:pop .18s ease-out}.fab{transition:transform .15s}.fab:hover{transform:translateY(-2px)}" +
+    "@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}}" +
+    "@media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.7}}";
 
   function el(tag, cls, text) {
     var n = doc.createElement(tag);
@@ -66,44 +100,53 @@
     root.appendChild(style);
     var up = !!doc.getElementById("fabSugestao");   // na página inicial há o botão de sugestões no mesmo canto
 
-    var fab = el("button", "oe-help-fab");
+    var fab = el("button", "fab");
     fab.type = "button";
     fab.setAttribute("aria-expanded", "false");
     fab.setAttribute("aria-controls", "oeHelpPanel");
-    fab.append(el("span", "", "💬"), el("span", "", L.open));
+    fab.setAttribute("aria-label", L.open);
+    fab.append(el("span", "orb", "✨"), el("span", "lbl", L.open));
 
-    var panel = el("section", "oe-help-panel");
+    var panel = el("section", "panel");
     panel.id = "oeHelpPanel";
     panel.hidden = true;
     panel.setAttribute("aria-label", L.title);
-    var head = el("div", "oe-help-head");
+    var head = el("div", "head");
+    var who = el("div", "who");
+    who.append(el("h2", "", L.title), el("p", "", L.sub));
     var close = el("button", "", "×");
     close.type = "button";
     close.setAttribute("aria-label", L.close);
-    head.append(el("h2", "", L.title), close);
-    var log = el("div", "oe-help-log");
+    var orb = el("span", "orb", "✨");
+    orb.setAttribute("aria-hidden", "true");
+    head.append(orb, who, close);
+    var log = el("div", "log");
     log.setAttribute("role", "log");
     log.setAttribute("aria-live", "polite");
-    var status = el("div", "oe-help-status");
-    var form = el("form", "oe-help-form");
+    var chips = el("div", "chips");
+    var form = el("form", "form");
     var input = el("textarea");
     input.rows = 1;
     input.maxLength = 500;
     input.placeholder = L.ph;
     input.setAttribute("aria-label", L.ph);
-    var send = el("button", "", L.send);
+    var send = el("button", "", "➤");
     send.type = "submit";
+    send.setAttribute("aria-label", L.send);
     form.append(input, send);
-    panel.append(head, log, status, form, el("p", "oe-help-note", L.note));
+    panel.append(head, log, chips, form, el("p", "note", L.note));
     root.append(panel, fab);
     doc.body.appendChild(host);
+
     // Sobe por cima do aviso de cookies (enquanto estiver aberto) e do botão de sugestões da página inicial.
     function place() {
       var banner = doc.querySelector(".oe-cookie-banner");
       var extra = banner && !banner.hidden && banner.offsetHeight ? banner.offsetHeight : 0;
       var base = (up ? 84 : 16) + extra;
       fab.style.bottom = base + "px";
-      panel.style.bottom = base + 60 + "px";
+      panel.style.bottom = base + 66 + "px";
+      // nunca sobe por cima do cabeçalho do site (~72 px) nem fica mais baixo do que 280 px
+      panel.style.height = Math.max(280, Math.min(600, global.innerHeight - (base + 66) - 76)) + "px";
     }
     place();
     global.addEventListener("resize", place);
@@ -111,12 +154,56 @@
 
     var history = [];
     var busy = false;
-    function say(role, text) {
-      var m = el("div", "oe-help-msg " + (role === "user" ? "me" : "bot"), text);
-      log.appendChild(m);
+
+    function row(role) {
+      var r = el("div", "row " + (role === "user" ? "me" : "bot"));
+      if (role !== "user") {
+        var av = el("span", "av", "✨");
+        av.setAttribute("aria-hidden", "true");
+        r.appendChild(av);
+      }
+      var m = el("div", "msg");
+      r.appendChild(m);
+      log.appendChild(r);
       log.scrollTop = log.scrollHeight;
+      return m;
     }
+    function say(role, text) { row(role).textContent = text; log.scrollTop = log.scrollHeight; }
+
+    // Resposta a aparecer aos poucos (no máximo ~1,5 s), para parecer conversa e não um bloco de texto de repente.
+    function reveal(box, text) {
+      if (calm || text.length < 2) { box.textContent = text; return Promise.resolve(); }
+      var step = Math.max(2, Math.ceil(text.length / 90)), i = 0;
+      return new Promise(function (resolve) {
+        (function tick() {
+          i = Math.min(text.length, i + step);
+          box.textContent = text.slice(0, i);
+          log.scrollTop = log.scrollHeight;
+          if (i < text.length) global.setTimeout(tick, 16); else resolve();
+        })();
+      });
+    }
+
+    // «A escrever…»: três pontos animados e uma frase que muda com o tempo de espera.
+    function typing() {
+      var box = row("assistant");
+      var dots = el("span", "typing");
+      dots.setAttribute("aria-hidden", "true");
+      dots.append(el("i"), el("i"), el("i"));
+      var wait = el("span", "wait", L.wait[0]);
+      box.append(dots, wait);
+      var marks = [3000, 8000, 15000, 25000], n = 0;
+      var timers = marks.map(function (ms, k) { return global.setTimeout(function () { n = k + 1; wait.textContent = L.wait[n]; log.scrollTop = log.scrollHeight; }, ms); });
+      return { box: box, stop: function () { timers.forEach(global.clearTimeout); box.textContent = ""; } };
+    }
+
     say("assistant", L.hello);
+    L.chips.forEach(function (q) {
+      var b = el("button", "", q);
+      b.type = "button";
+      b.addEventListener("click", function () { ask(q); });
+      chips.appendChild(b);
+    });
 
     function toggle(open) {
       panel.hidden = !open;
@@ -126,19 +213,23 @@
     fab.addEventListener("click", function () { toggle(panel.hidden); });
     close.addEventListener("click", function () { toggle(false); });
     panel.addEventListener("keydown", function (e) { if (e.key === "Escape") toggle(false); });
+    input.addEventListener("input", function () { input.style.height = "auto"; input.style.height = Math.min(110, input.scrollHeight) + "px"; });
     input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit")); }
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input.value); }
     });
+    form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
 
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      var question = (input.value || "").trim();
+    async function ask(question) {
+      question = (question || "").trim();
       if (!question || busy) return;
       busy = true;
       send.disabled = true;
+      chips.hidden = true;   // as sugestões só aparecem no início
       input.value = "";
+      input.style.height = "auto";
       say("user", question);
-      status.textContent = L.thinking;
+      var t = typing();
+      var answer = "";
       try {
         await ensureApi();
         var api = global.OuviescreviAPI;
@@ -151,23 +242,20 @@
         var data = {};
         try { data = await res.json(); } catch (_) {}
         if (!res.ok) {
-          var detail = data.detail || L.err;
-          if (Array.isArray(detail)) detail = L.err;
-          say("assistant", String(detail));
+          answer = typeof data.detail === "string" ? data.detail : L.err;
         } else {
-          var answer = (data.answer || "").trim() || L.err;
-          say("assistant", answer);
+          answer = (data.answer || "").trim() || L.err;
           history.push({ role: "user", content: question }, { role: "assistant", content: answer });
         }
       } catch (_) {
-        say("assistant", L.err);
-      } finally {
-        status.textContent = "";
-        busy = false;
-        send.disabled = false;
-        input.focus();
+        answer = L.err;
       }
-    });
+      t.stop();
+      await reveal(t.box, answer);
+      busy = false;
+      send.disabled = false;
+      input.focus();
+    }
   }
 
   global.OuviescreviHelp = { mount: mount };
