@@ -18,11 +18,12 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
 
 - **Frontend:** Vercel. Raiz do projeto Vercel = raiz do repositório, pasta publicada = `frontend/`.
   As regras (cabeçalhos de segurança, redirects, rewrite `/s/:id`) estão em **`/vercel.json` na raiz**.
-  Não há Cloudflare Pages (`_headers`, `_redirects`, `wrangler.toml` foram apagados).
+  Não há Cloudflare Pages (`_headers`, `_redirects`, `wrangler.toml` foram apagados). O único `wrangler.toml` é o do Worker
+  `cloudflare/manter-api-acordada/`, que só visita a API.
 - **Domínio canónico:** https://www.ouviescrevi.pt (Cloudflare à frente da Vercel).
 - **API:** Render, plano free, https://api.ouviescrevi.pt, base de dados Turso. autoDeploy no push para `main`.
   **O servidor corre nos EUA (Ashburn, Virgínia, rede Amazon)**, não em Frankfurt como diz o `render.yaml`.
-- **Testes:** `cd backend; py -m pytest -q` → 195 testes (25/11) (usar o Python do sistema; o `backend/venv` antigo está partido;
+- **Testes:** `cd backend; py -m pytest -q` → 199 testes (23/12) (usar o Python do sistema; o `backend/venv` antigo está partido;
   `backend/.venv` tem uvicorn para correr a API em local). Frontend: `py scripts/frontend_smoke_test.py`.
 - **Cache:** CSS/JS com `?v=N` nos HTML. Ao mudar um ficheiro, sobe o `?v=` em **todas** as páginas que o usam.
   Versões atuais: `ouviescrevi.css?v=48` (importa `ouviescrevi-pro.css?v=8` e `theme-dark.css?v=5`),
@@ -105,6 +106,12 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   **24/11:** o GitHub só a corria de 4 em 4 a 8 em 8 horas (8 vezes em 3 dias), por isso a API adormecia na mesma.
   O João criou um monitor no **UptimeRobot** (conta grátis «Ouviescrevi», HTTP(s) a `api.ouviescrevi.pt/api/status`
   de 5 em 5 min, avisa por email se a API cair). O workflow do GitHub fica como reserva.
+  **23/12 (Claude):** desde 19/12 a API voltou a adormecer (15 de 18 visitas do GitHub demoraram 60 a 90 s), sinal de
+  que o monitor do UptimeRobot terá parado (por confirmar na conta). A visita de 10 em 10 min passou para um Worker
+  da Cloudflare, `cloudflare/manter-api-acordada/` (`ouviescrevi-manter-api-acordada`, sem endereço público).
+  Publica-se à mão com `npx wrangler deploy` nessa pasta (o push não o publica); os registos veem-se com
+  `npx wrangler tail` ou no painel da Cloudflare. O workflow do GitHub continua como reserva e dá sempre «success»,
+  mesmo que a API falhe (`|| true`): não serve para saber se ela está bem.
 - `backend/requirements.txt` com versões fixas (as testadas em local). Atualizar uma de cada vez e correr os testes.
 - `scripts/compare_transcribe_models.py áudio.mp3 [pt]`: compara `whisper-1`, `gpt-4o-transcribe` e
   `gpt-4o-mini-transcribe` (custa cêntimos). **Atenção:** o site usa os segmentos com tempos do `whisper-1`
@@ -450,6 +457,12 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   `privacidade.html` (secção 5) diz o mesmo sobre o treino. Falta fazer o mesmo nas páginas EN/ES/FR/DE.
 
 - **Assistente de ajuda (28/11, Claude)**: bolha «Ajuda» no canto de todas as páginas públicas (não no backoffice nem com `<body data-help="off">`), nas 5 línguas pela `<html lang>`. `js/help-assistant.js` é carregado pelo `ouviescrevi-ui.js` (`mountHelpAssistant`) e desenha-se num shadow DOM, por isso a regra geral `.oe-page button:not(...)` não lhe mexe (não precisa de entrar na lista `:not`). Sobe acima do aviso de cookies e do `#fabSugestao` da página inicial. API: `POST /help-chat` {question ≤500, history, token, lang} em `main.py`, limite `RATE_LIMIT_HELP` (20/h por IP), `max_tokens` 400; o texto do sistema está em `backend/help_assistant.py` com os limites grátis, o tamanho máximo e se há preços à venda lidos da configuração real (`admin_store._quota_limits`, `billing.pricing_hidden`) a cada pedido. Não lê transcrições. O chat sobre a transcrição (`/transcript-chat`) já existia. Testes em `tests/test_ai_endpoints.py` (198 no total). v2 (28/11): aspeto de conversa com IA (✨, sugestões rápidas que somem depois da 1.ª pergunta), «a escrever…» com três pontos e frases que mudam aos 3/8/15/25 s (o Render grátis pode levar ~1 min a acordar), resposta a aparecer aos poucos (sem animação com `prefers-reduced-motion`), janela nunca acima do cabeçalho. Email (28/11): cada pergunta manda ao João (notificação de atividade, `maybe_notify_activity`) a pergunta, a resposta da IA, a língua e a página; o assunto é o início da pergunta. Sessões admin e a opção «notificações de atividade» desligada no backoffice não enviam. 199 testes. v3 (28/11): no telemóvel (≤640 px) o botão fica só o círculo ✨ (sem texto). O botão de sugestões da página inicial (`#fabSugestao`, mãozinha) é retirado pelo próprio `help-assistant.js` (o assistente substitui-o); o HTML e o `suggestion-fab.js` ainda estão nas 5 páginas iniciais — **Cursor: podes apagá-los quando acabares de mexer nas páginas iniciais**. O botão acompanha o aviso de cookies mesmo que apareça depois (MutationObserver). No telemóvel o botão é «✨ IA» (sigla = 1.ª palavra de `L.sub`: IA/AI/KI). `ouviescrevi-ui.js?v=43`, `help-assistant.js?v=4`.
+
+- **Verificação geral (23/12, Claude)**: 5 páginas iniciais, API, tradução e transcrição reais a funcionar em produção;
+  199 testes do backend e as 150 páginas a passar; certificados válidos até fevereiro de 2027. Sem commits entre 28/11 e
+  23/12. Único problema: a API a adormecer (ver «21/11 — melhorias pós-auditoria», nota de 23/12). Há trabalho por
+  guardar no PC em 10 ficheiros (`en|es|fr|de/index.html`, `history-ui.js`, `media-trim-ui.js`, `ouviescrevi-i18n.js`,
+  `share-ui.js`, `upsell-ui.js`, `frontend_smoke_test.py`): **não apagar nem juntar a outro commit sem perguntar ao João**.
 
 ## 3. Regras a manter
 
