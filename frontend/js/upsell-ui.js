@@ -139,20 +139,22 @@
     var tier = quota.tier || "anonymous";
     var hidden = await pricingHidden();
     var strings = t();
+    // A mensagem do servidor vem sempre em português: nas outras línguas usa o texto traduzido.
+    var msg = locale() === "pt" ? quota.message : "";
     if (tier === "anonymous") {
       show(
         strings.limitTitle,
-        quota.message || (hidden ? strings.anonLimitHidden : strings.anonLimit),
+        msg || (hidden ? strings.anonLimitHidden : strings.anonLimit),
         { hideRegister: false, hidePro: hidden }
       );
     } else if (quota.plan !== "pro") {
       show(
         hidden ? strings.limitTitle : strings.freeLimitTitle,
-        quota.message || (hidden ? strings.regLimitHidden : strings.regLimit),
+        msg || (hidden ? strings.regLimitHidden : strings.regLimit),
         { hideRegister: true, hidePro: hidden }
       );
     } else {
-      show(strings.proLimitTitle, quota.message || strings.proLimit, {
+      show(strings.proLimitTitle, msg || strings.proLimit, {
         hideRegister: true,
         hidePro: true,
       });
@@ -211,7 +213,7 @@
     }
 
     var billing = await fetchBilling();
-    var price = billing.price_label || (locale() === "en" ? "€9.99/month" : "9,99 €/mês");
+    var price = billing.price_label || ({ en: "€9.99/month", es: "9,99 €/mes", fr: "9,99 €/mois", de: "9,99 €/Monat" }[locale()] || "9,99 €/mês");
     var pitch = billing.enabled
       ? strings.proPitch.replace("{price}", price)
       : strings.proSoon;

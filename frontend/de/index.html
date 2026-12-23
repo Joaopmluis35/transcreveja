@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <script src="../js/theme-ui.js?v=4"></script>
   <link rel="stylesheet" href="../css/ouviescrevi.css?v=71">
-  <link rel="stylesheet" href="../css/index-home.css?v=70">
+  <link rel="stylesheet" href="../css/index-home.css?v=71">
   <link rel="icon" href="/logos/ouviescrevi-icon-pro.png?v=2" type="image/png" />
   <title>Ouviescrevi — Kostenlose KI-Audio- und Video-Transkription</title>
   <link rel="canonical" href="https://www.ouviescrevi.pt/de/">
@@ -22,7 +22,8 @@
   <meta name="robots" content="index, follow">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0f172a">
-  <link rel="stylesheet" href="../css/conversa-demo.css?v=32">
+  <link rel="stylesheet" href="../css/conversa-demo.css?v=33">
+  <link rel="stylesheet" href="../css/pricing-visibility.css?v=2">
 </head>
 <body class="oe-page oe-pro oe-page--home" data-cms-auto="false">
 <a class="oe-skip" href="#mainContent">Zum Inhalt springen</a>
@@ -36,6 +37,16 @@
 <main id="mainContent">
   <h1 class="oe-visually-hidden">Ouviescrevi — Kostenlose Audio- und Video-Transkription mit KI</h1>
   <div id="adminContent">
+    <aside id="oeAccountNav" class="oe-account-nav" hidden>
+      <p class="oe-account-nav__label">Navigation</p>
+      <nav class="oe-account-nav__list" aria-label="Konto">
+        <button type="button" class="oe-account-nav__btn is-active" data-oe-nav="transcribe">Transkribieren</button>
+        <button type="button" class="oe-account-nav__btn" data-oe-nav="history">Verlauf</button>
+        <a class="oe-account-nav__link" href="resumo.html">Zusammenfassung</a>
+        <a class="oe-account-nav__link" href="perguntas.html">Fragen</a>
+        <a class="oe-account-nav__link" href="ajuda.html">Hilfe</a>
+      </nav>
+    </aside>
     <p class="oe-home-hero">Du hast es gehört. <span class="oe-home-hero__l2">Wir schreiben es auf.</span></p>
     <p id="cmsHomeIntro" class="oe-home-intro" data-cms-key="de_home_intro_html" data-cms-mode="html">
       <strong>Lade Audio oder Video hoch und erhalte den Text in wenigen Minuten.</strong><br>
@@ -63,6 +74,10 @@
         <small class="oe-file-hint">Limit: 500 MB — lange Datei? Wähle nur den Abschnitt, den du als Text brauchst.</small>
       </div>
 
+      <div id="videoPreviewWrap" class="oe-video-preview hidden" aria-label="Videovorschau">
+        <video id="uploadVideoPreview" controls playsinline preload="metadata"></video>
+      </div>
+
       <div class="oe-upload-actions">
       <button type="submit" id="btnTranskribieren" class="oe-btn-transcribe">
         <span class="oe-btn-transcribe__label">🎙️ Transkribieren</span>
@@ -74,7 +89,7 @@
       <button type="button" id="btnLimparTudo" onclick="limparTudo()">🧹 Alles löschen</button>
       </div>
       <ul class="oe-home-facts" style="list-style:none;margin:12px 0 0;padding:0;font-size:.82rem;line-height:1.45;opacity:.8">
-        <li>Kostenlos: 3 Transkriptionen pro Tag ohne Konto, 20 mit Konto</li>
+        <li>Kostenlos: 3 Transkriptionen pro Tag ohne Konto, 20 mit Konto<span data-pricing-only> · <a href="precos.html">Pro 9,99 €/Monat</a> · jederzeit kündbar</span></li>
         <li>🔒 Das Audio wird wenige Minuten nach der Transkription vom Server gelöscht. Die Transkription erfolgt durch OpenAI (USA). <a href="privacy.html">Datenschutz</a></li>
       </ul>
 
@@ -128,21 +143,17 @@
           <p class="oe-home-panel__hint">Wenn du deine Datei transkribierst, erscheint das Ergebnis hier – bearbeitbar und sofort nutzbar.</p>
         </div>
 
-    </div>
-    </div>
+        <div id="loading" class="oe-loading hidden" aria-live="polite">
+          <p class="oe-loading__eyebrow" id="loadingEyebrow">Wird verarbeitet</p>
+          <p class="status oe-loading__status" id="transcricaoStatus">🔄 Wird vorbereitet...</p>
+          <p id="timerTranscricao" class="oe-loading__timer hidden">⏳ 00:00</p>
+          <div id="progressWrap">
+            <div id="progressBar"></div>
+          </div>
+          <p class="oe-loading__hint">Schließe diese Seite nicht — der Fortschritt erscheint hier.</p>
+        </div>
 
-    <div id="loading" class="hidden">
-      <p class="status" id="transcricaoStatus">🔄 Wird vorbereitet...</p>
-      <p id="timerTranscricao" class="hidden">⏳ 00:00</p>
-
-      <div id="progressWrap">
-        <div id="progressBar"></div>
-      </div>
-    </div>
-
-    <div id="uploadAlert" class="oe-upload-alert hidden" role="alert"></div>
-
-    <div id="output" class="hidden">
+    <div id="output" class="oe-output hidden">
       <h3>Transkription:</h3>
       <textarea id="transcriptionText" readonly></textarea>
       <div class="oe-copy-row">
@@ -224,6 +235,12 @@
         </div>
       </div>
     </div>
+    </div>
+    </div>
+
+
+    <div id="uploadAlert" class="oe-upload-alert hidden" role="alert"></div>
+
 
     <!-- Painel de estilos + pré-visualização -->
     <section id="subtitlePanel" class="hidden" aria-live="polite">
@@ -336,6 +353,36 @@
     </div>
   </div>
 
+    <p id="quotaBadge" class="oe-quota-badge hidden" aria-live="polite"></p>
+
+    <section id="historyPanel" class="oe-history-panel hidden" aria-labelledby="historyPanelTitle">
+      <header class="oe-history-panel__head">
+        <h2 id="historyPanelTitle" class="oe-history-panel__title">Deine Transkriptionen</h2>
+        <span id="historyCount" class="oe-history-panel__count" hidden></span>
+        <button type="button" id="btnRefreshHistory" class="oe-history-panel__refresh">Aktualisieren</button>
+      </header>
+      <div class="oe-history-split">
+        <div class="oe-history-split__list">
+          <div class="oe-history-panel__search">
+            <label class="oe-sr-only" for="historySearch">Verlauf durchsuchen</label>
+            <input type="search" id="historySearch" class="oe-history-panel__search-input" placeholder="Nach Name oder Text suchen…" autocomplete="off">
+            <button type="button" id="btnClearHistorySearch" class="oe-history-panel__search-clear" title="Suche löschen">Löschen</button>
+          </div>
+          <ul id="historyList" class="oe-history-list" aria-live="polite"></ul>
+          <p id="historyEmpty" class="oe-history-empty hidden">Du hast in diesem Konto noch keine gespeicherten Transkriptionen.</p>
+        </div>
+        <aside class="oe-history-reader" id="historyReader" aria-live="polite">
+          <p class="oe-history-reader__empty" id="historyReaderEmpty">Wähle eine Transkription, um hier den ganzen Text zu sehen.</p>
+          <div class="oe-history-reader__view hidden" id="historyReaderView">
+            <h3 class="oe-history-reader__title" id="historyReaderTitle"></h3>
+            <p class="oe-history-reader__meta" id="historyReaderMeta"></p>
+            <pre class="oe-history-reader__text" id="historyReaderText"></pre>
+            <button type="button" id="historyReaderUse" class="oe-history-tool">Im Editor verwenden</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
 <section id="apresentacaoSEO" class="oe-seo-block">
   <h2 id="cmsSeoTitle" data-cms-key="de_seo_title" data-cms-mode="text">🧠 Was ist Ouviescrevi?</h2>
   <p id="cmsSeoP1" data-cms-key="de_seo_p1" data-cms-mode="html">
@@ -385,6 +432,11 @@
 <script src="../js/transcript-chat.js?v=3" defer></script>
 <script src="/js/suggestion-fab.js?v=25" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="../js/pricing-visibility.js?v=26"></script>
+<script src="../js/history-ui.js?v=31"></script>
+<script src="../js/upsell-ui.js?v=29"></script>
+<script src="/js/feedback-pulse.js?v=1"></script>
+<script src="/js/media-trim-ui.js?v=51"></script>
 <script>
   const ADMIN_EMAIL = "admin@ouviescrevi.pt";
   let API_BASE = "";
@@ -565,13 +617,111 @@
     return ["mp4","mov","m4v","mkv","avi","webm","ts","m2ts","flv"].includes(ext);
   }
 
+
+  // Histórico/quota, upsell e feedback depois de uma transcrição (iguais à página PT).
+  function oeAposTranscricao(){
+    if (window.OuviescreviHistory) {
+      OuviescreviHistory.refreshQuota().then(function (q) {
+        if (window.OuviescreviUpsell) OuviescreviUpsell.afterTranscriptionSuccess(q);
+        OuviescreviHistory.loadHistory();
+      });
+    } else if (window.OuviescreviUpsell) {
+      OuviescreviUpsell.afterTranscriptionSuccess();
+    }
+    if (window.OuviescreviFeedback) OuviescreviFeedback.maybeAskAfterTranscription();
+  }
+  function oeLimiteDiario(){
+    if (!window.OuviescreviUpsell) return;
+    if (window.OuviescreviHistory) {
+      OuviescreviHistory.refreshQuota().then(function (q) { OuviescreviUpsell.showLimit(q || {}); });
+    } else {
+      OuviescreviUpsell.showLimit({});
+    }
+  }
+  // Pré-visualização do vídeo + painel «ficheiro longo — escolher trecho» (js/media-trim-ui.js).
+  function oeMostrarPreVideo(file, objectUrl){
+    var wrap = document.getElementById("videoPreviewWrap");
+    var vid = document.getElementById("uploadVideoPreview");
+    if (!wrap || !vid) return;
+    if (file && objectUrl) {
+      vid.src = objectUrl;
+      vid.load();
+      wrap.classList.remove("hidden");
+    } else {
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+      wrap.classList.add("hidden");
+    }
+  }
+  function oeEscolherTrecho(file, isVid, videoUrl){
+    oeMostrarPreVideo(isVid ? file : null, isVid ? videoUrl : null);
+    if (!window.OuviescreviMediaTrim) return;
+    if (OuviescreviAPI.getMaxFileSizeMb) OuviescreviMediaTrim.setMaxFileMb(OuviescreviAPI.getMaxFileSizeMb());
+    OuviescreviMediaTrim.onFileSelected(file, {
+      objectUrl: isVid ? videoUrl : URL.createObjectURL(file),
+      isVideo: isVid,
+    }).then(function () { oeBotoesUpload(file, true); });
+  }
+  function oeBotoesUpload(file, comAviso){
+    if (!file || !window.OuviescreviMediaTrim) return;
+    if (!loading.classList.contains("hidden")) return; // a transcrever: não reativar os botões
+    var ok = OuviescreviMediaTrim.canUploadFile(file);
+    if (ok) limparAlertaUpload();
+    else if (comAviso) mostrarAlertaUpload(OuviescreviMediaTrim.uploadBlockReason(file));
+    btnTranskribieren.disabled = !ok;
+    btnLegendarVideo.disabled = !ok || !isVideoFile(file);
+  }
+  window.addEventListener("oe-trim-change", function () {
+    oeBotoesUpload(document.getElementById("fileInput").files[0], false);
+  });
+  // Antes de enviar: espera pela escolha do trecho e corta/extrai o áudio no browser se preciso.
+  async function oePodeEnviar(file){
+    if (!window.OuviescreviMediaTrim) return true;
+    if (OuviescreviMediaTrim.shouldHoldForChoice(file)) {
+      await OuviescreviMediaTrim.onFileSelected(file, {
+        objectUrl: isVideoFile(file) ? document.getElementById("uploadVideoPreview").src : null,
+        isVideo: isVideoFile(file),
+      });
+      if (OuviescreviMediaTrim.isChoicePanelOpen(file)) {
+        document.getElementById("oeTrimPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return false;
+      }
+    }
+    if (!OuviescreviMediaTrim.canUploadFile(file)) {
+      mostrarAlertaUpload(OuviescreviMediaTrim.uploadBlockReason(file));
+      return false;
+    }
+    return true;
+  }
+  function oeMostrar(el){
+    const topo = el.getBoundingClientRect().top;
+    if (topo < 0 || topo > window.innerHeight - 160) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  async function oeAnexarFicheiro(formData, file, statusEl, comVideo){
+    if (!window.OuviescreviMediaTrim) { formData.append("file", file); return; }
+    var prepared = await OuviescreviMediaTrim.prepareForUpload(file, function (msg) {
+      if (statusEl) statusEl.textContent = msg;
+    }, comVideo ? undefined : { audioOnly: true });
+    formData.append("file", prepared.file);
+    if (!prepared.trimmed) OuviescreviMediaTrim.appendToFormData(formData);
+  }
+
+  let oeAPreparar = false;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    await ensureApi();
+    // Um só envio de cada vez, mesmo com vários cliques enquanto o servidor acorda.
+    if (oeAPreparar || !loading.classList.contains("hidden")) return;
     const file = document.getElementById("fileInput").files[0];
     if (!file) return;
-
-    if (isFileTooLarge(file)) {
+    oeAPreparar = true;
+    try {
+      await ensureApi();
+      if (!(await oePodeEnviar(file))) return;
+    } finally {
+      oeAPreparar = false;
+    }
+    if (!window.OuviescreviMediaTrim && isFileTooLarge(file)) {
       mostrarAlertaUpload(mensagemFicheiroGrande(file));
       return;
     }
@@ -583,11 +733,12 @@
     document.getElementById("legendasBox").classList.add("hidden");
     document.getElementById("legendasWarn").classList.add("hidden");
     loading.classList.remove("hidden");
+    oeMostrar(loading);
     progressBar.style.width = "0%";
 
     btnTranskribieren.disabled = true;
     btnStartRec.disabled = true;
-    btnLegendarVideo.disabled = !isVideoFile(file);
+    btnLegendarVideo.disabled = true;
     btnTranskribieren.style.opacity = 0.6;
     btnStartRec.style.opacity = 0.6;
 
@@ -605,12 +756,25 @@
 
     // pedido com retries
     const formData = new FormData();
-    formData.append("file", file);
+    try {
+      pararFrasesAnimadas(statusEl);
+      await oeAnexarFicheiro(formData, file, statusEl);
+      iniciarFrasesAnimadas(statusEl);
+    } catch (prepErr) {
+      clearInterval(interval);
+      pararTimerTranscricao();
+      loading.classList.add("hidden");
+      mostrarAlertaUpload((prepErr && prepErr.message) || "Die Datei konnte nicht vorbereitet werden.");
+      btnTranskribieren.disabled = false; btnStartRec.disabled = false; btnLegendarVideo.disabled = !isVideoFile(file);
+      btnTranskribieren.style.opacity = 1; btnStartRec.style.opacity = 1;
+      return;
+    }
     if (window.OuviescreviJobs) OuviescreviJobs.appendAnalyticsFields(formData);
     const lang = document.getElementById("transcribeLanguage").value;
     if (lang && lang !== "auto") formData.append("language", lang);
 
     let sucesso = false;
+    let limiteDiario = false;
     let data = {};
     const MAX_TRIES = 3;
 
@@ -636,6 +800,7 @@
         let jsonText = await res.text();
         try{ data = JSON.parse(jsonText); } catch{ data = { error: `Ungültige Serverantwort (${res.status})` }; }
         if (!res.ok) {
+          if (res.status === 429) { limiteDiario = true; break; }
           if (res.status === 413) {
             data = { detail: data.detail || data.error || `Datei > ${getMaxFileMb()}MB.` };
             break;
@@ -678,6 +843,7 @@
       transcriptionText.value = textoFinal;
       output.classList.remove("hidden");
       statusEl.textContent = "✅ Transkription erfolgreich abgeschlossen!";
+      oeAposTranscricao();
     } else {
       const msg = mensagemErroTranscricao(data, file);
       if (erroDeTamanho(msg)) {
@@ -691,8 +857,11 @@
       statusEl.textContent = "⚠️ Die Transkription hat diesmal nicht geklappt.";
       document.getElementById("btnRetry").classList.remove("hidden");
       ultimaTentativaFalhada = true;
+      if (limiteDiario) oeLimiteDiario();
     }
 
+    loading.classList.add("hidden");
+    oeMostrar(output);
     setTimeout(() => {
       loading.classList.add("hidden");
       progressBar.style.width = "0%";
@@ -971,7 +1140,6 @@
     }, 200);
 
     const formData = new FormData();
-    formData.append("file", file);
     if (window.OuviescreviJobs) OuviescreviJobs.appendAnalyticsFields(formData);
     const lang = document.getElementById("transcribeLanguage").value;
     if (lang && lang !== "auto") formData.append("language", lang);
@@ -981,6 +1149,7 @@
     formData.append("token", API_TOKEN);
 
     try{
+      await oeAnexarFicheiro(formData, file, statusEl, true);
       const controller = new AbortController();
       const to = setTimeout(() => controller.abort(), 180000); // até ~3min
       const res = await fetch(`${API_BASE}/video-subs`, {
@@ -1026,6 +1195,7 @@
       }
 
       document.getElementById("legendasBox").classList.remove("hidden");
+      loading.classList.add("hidden");
       output.classList.remove("hidden");
       statusEl.textContent = "✅ Untertitel erfolgreich erstellt!";
 		// scroll automático até à secção de legendas
@@ -1036,11 +1206,8 @@
       pararFrasesAnimadas(statusEl);
       pararTimerTranscricao();
 
-      output.classList.remove("hidden");
       statusEl.textContent = "❌ Die Untertitel konnten nicht erstellt werden.";
-      const warn = document.getElementById("legendasWarn");
-      warn.textContent = "❌ " + (err.message || "Unerwarteter Fehler bei der Verbindung zur API.");
-      warn.classList.remove("hidden");
+      mostrarAlertaUpload("❌ " + (err.message || "Unerwarteter Fehler bei der Verbindung zur API."));
     } finally{
       setTimeout(() => { loading.classList.add("hidden"); progressBar.style.width = "0%"; }, 800);
       btnTranskribieren.disabled = false;
@@ -1195,7 +1362,7 @@
       }, 1000);
     };
 
-    mediaRecorder.ondataavailable = und => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onerror = () => { status.textContent = "❌ Rekorderfehler. Versuche es erneut."; };
 
     mediaRecorder.onstop = async () => {
@@ -1222,6 +1389,7 @@
       formData.append("file", blob, `gravacao.${ext}`);
 
       status.textContent = "🕐 A processar o áudio...";
+      output.classList.add("hidden");
       loading.classList.remove("hidden");
       progressBar.style.width = "0%";
       iniciarFrasesAnimadas(statusEl);
@@ -1245,11 +1413,18 @@
         let txt = await res.text();
         try{ data = JSON.parse(txt); } catch{ data = { error: `Resposta inválida (${res.status})` }; }
 
-        transcriptionText.value = data.formatted || data.transcription || "⚠️ Fehler beim Transkribieren.";
+        if (res.status === 429) oeLimiteDiario();
+        if (data.job_id && window.OuviescreviJobs) data = await OuviescreviJobs.awaitTranscribeResult(data, { statusEl: statusEl, progressBar: progressBar });
+        const recebido = data.formatted || data.transcription || data.text || "";
+        if (!recebido.trim()) throw new Error(data.detail || data.error || "Aus dieser Aufnahme konnte kein Text gewonnen werden.");
+        transcriptionText.value = recebido;
+        loading.classList.add("hidden");
         output.classList.remove("hidden");
         status.textContent = "✅ Transkription abgeschlossen!";
+        oeAposTranscricao();
+        oeMostrar(output);
       }catch(err){
-        status.textContent = err.name === "AbortError" ? "⏰ Zeitlimit überschritten. Versuche es erneut." : "❌ Fehler bei der Audioverarbeitung.";
+        status.textContent = err.name === "AbortError" ? "⏰ Zeitlimit überschritten. Versuche es erneut." : "❌ " + (err.message || "Fehler bei der Audioverarbeitung.");
       }finally{
         clearInterval(anim);
         progressBar.style.width = "100%";
@@ -1634,6 +1809,8 @@
     // painel de legendas
     document.getElementById("subtitlePanel").classList.add("hidden");
     loadedVideoMeta = false;
+    oeMostrarPreVideo(null);
+    if (window.OuviescreviMediaTrim) OuviescreviMediaTrim.hide();
   }
   function scrollSeInvisivel(id){
     const el = document.getElementById(id);
@@ -1642,10 +1819,11 @@
 
   // Drag & drop + header/footer + habilitar botão legendar conforme tipo + carregar vídeo no painel
   document.addEventListener("DOMContentLoaded", () => {
+    if (window.OuviescreviHistory) OuviescreviHistory.init();
     ensureApi().then(() => {
       const hint = document.querySelector(".oe-file-hint");
       if (hint) {
-        hint.textContent = `Limit: ${getMaxFileMb()} MB — bei größeren Dateien nur den Ton extrahieren.`;
+        hint.textContent = hint.textContent.replace(/\d+\s*MB/, getMaxFileMb() + " MB");
       }
     });
 
@@ -1679,7 +1857,7 @@
         labelEl.textContent = `Datei: ${file.name} (${mb} MB)`;
         const isVid = isVideoFile(file);
 
-        if (isFileTooLarge(file)) {
+        if (!window.OuviescreviMediaTrim && isFileTooLarge(file)) {
           mostrarAlertaUpload(mensagemFicheiroGrande(file));
           btnTranskribieren.disabled = true;
           btnLegendarVideo.disabled = true;
@@ -1706,6 +1884,7 @@
           subEls.panel.classList.add('hidden');
           loadedVideoMeta = false;
         }
+        oeEscolherTrecho(file, isVid, videoObjectURL);
       });
     }
 
@@ -1738,7 +1917,7 @@
   })();
 
 </script>
-<script src="../js/share-ui.js?v=29"></script>
+<script src="../js/share-ui.js?v=31"></script>
 <script>
 // Loading nos botões de ações com IA (helper em js/ouviescrevi-ui.js).
 (function wire() {

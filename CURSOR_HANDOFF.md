@@ -27,8 +27,8 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   `backend/.venv` tem uvicorn para correr a API em local). Frontend: `py scripts/frontend_smoke_test.py`.
 - **Cache:** CSS/JS com `?v=N` nos HTML. Ao mudar um ficheiro, sobe o `?v=` em **todas** as páginas que o usam.
   Versões atuais: `ouviescrevi.css?v=48` (importa `ouviescrevi-pro.css?v=8` e `theme-dark.css?v=5`),
-  `index-home.css?v=60`, `ouviescrevi-ui.js?v=41` (cabeçalho/rodapé `LAYOUT_V = "18"`), `help-assistant.js?v=2` (carregado pelo `ouviescrevi-ui.js`), `theme-ui.js?v=2`, `news-ticker.js?v=4`, `quiz-game.js?v=6`, `quiz-game.css?v=4`,
-  `aula-pronta-ui.js?v=7`, `aula-pronta.css?v=6`, `share-ui.js?v=29` (na `index.html` e nas `en|es|fr|de/index.html`).
+  `index-home.css?v=71`, `conversa-demo.css?v=33`, `history-ui.js?v=31`, `media-trim-ui.js?v=51`, `upsell-ui.js?v=29`, `ouviescrevi-ui.js?v=43` (cabeçalho/rodapé `LAYOUT_V = "18"`), `help-assistant.js?v=4` (carregado pelo `ouviescrevi-ui.js`), `theme-ui.js?v=2`, `news-ticker.js?v=4`, `quiz-game.js?v=6`, `quiz-game.css?v=4`,
+  `aula-pronta-ui.js?v=7`, `aula-pronta.css?v=6`, `share-ui.js?v=31` (9 páginas).
 - Na máquina do dono há outra app na porta **8000** (“AION”). Para testar a API em local usa outra porta (ex. 8010)
   e no browser força `OuviescreviAPI.getBase = () => "http://127.0.0.1:8010"`.
 
@@ -460,9 +460,22 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
 
 - **Verificação geral (23/12, Claude)**: 5 páginas iniciais, API, tradução e transcrição reais a funcionar em produção;
   199 testes do backend e as 150 páginas a passar; certificados válidos até fevereiro de 2027. Sem commits entre 28/11 e
-  23/12. Único problema: a API a adormecer (ver «21/11 — melhorias pós-auditoria», nota de 23/12). Há trabalho por
-  guardar no PC em 10 ficheiros (`en|es|fr|de/index.html`, `history-ui.js`, `media-trim-ui.js`, `ouviescrevi-i18n.js`,
-  `share-ui.js`, `upsell-ui.js`, `frontend_smoke_test.py`): **não apagar nem juntar a outro commit sem perguntar ao João**.
+  23/12. Único problema: a API a adormecer (ver «21/11 — melhorias pós-auditoria», nota de 23/12).
+
+- **Páginas iniciais EN/ES/FR/DE ao nível da PT (23/12, Claude)**: histórico, escolha de trecho, pré-visualização do vídeo,
+  aviso de limite e partilha, com os textos de `history-ui.js`, `media-trim-ui.js`, `share-ui.js` e `upsell-ui.js` traduzidos por
+  `L("texto PT")` + tabela `TR` (frase nova em PT = juntar às 4 línguas). Corrigido ao testar:
+  - **Gravação pelo microfone estava avariada nas 4 páginas**: nas ES/FR/DE a tradução automática mudou `e =>` para `y/et/und =>`
+    em `ondataavailable` (não gravava nada), e nas 4 não se esperava pelo resultado (`/transcribe` só devolve `job_id`; usar
+    `OuviescreviJobs.awaitTranscribeResult`).
+  - O resultado (`#output`) passou para a coluna da direita; cliques repetidos já não enviam o ficheiro duas vezes; as legendas
+    respeitam o trecho escolhido e mostram os erros.
+  - Janela «Limite diário» (5 línguas, PT incluída): texto escuro em fundo escuro não se lia; usa agora `--pro-surface`/`--pro-text`.
+    A mensagem do servidor (só em PT) aparece só na página PT.
+  - Título e introdução ficavam por baixo do cartão da direita entre 1000 e ~1400 px (`#adminContent > *` tem mais peso do que a
+    classe sozinha; ver `conversa-demo.css`). Na alemã, separadores e cabeçalho do histórico alargavam a página no telemóvel.
+  - O `frontend_smoke_test.py` verifica estes pontos nas 5 páginas. Testado em local com transcrição simulada, não em produção.
+  - Fica por fazer: avisos vindos do servidor (ex.: nas legendas) continuam em português em todas as línguas.
 
 ## 3. Regras a manter
 
@@ -479,7 +492,7 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
 
 1. Testar modelo de transcrição mais recente (`gpt-4o-transcribe` / mini) vs `whisper-1`.
 2. Render pago (sem adormecer) e monitorização de erros (Sentry).
-3. Páginas EN/ES/FR/DE sem escolha de trecho (`media-trim-ui.js`, ~1800 linhas só em PT) e sem histórico de transcrições.
+3. Avisos e erros do servidor na língua da página (hoje vêm sempre em português).
 4. Uma só versão de Python (Render 3.11, CI 3.12, local 3.14); continuar a dividir `backend/main.py` (auth, IA).
 
 Confirma que leste isto e diz-me o estado atual (`git status`, testes) antes de propor alterações.

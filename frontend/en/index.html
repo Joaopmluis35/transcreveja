@@ -62,6 +62,9 @@
     }
 
     input,button{ margin:10px 0; padding:10px; font-size:1em; width:100%; cursor:pointer; }
+    /* Painéis partilhados com a página PT: a regra acima esticava os botões e espremia a pesquisa. */
+    #historyPanel input,#historyPanel button{ width:auto; margin:0; }
+    #oeTrimPanel button,#oeAccountNav button{ width:auto; margin:0; }
 
     button{
       background:#e6d7fb; color:var(--ink);
@@ -179,8 +182,9 @@
   </style>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0f172a">
-  <link rel="stylesheet" href="../css/index-home.css?v=70">
-  <link rel="stylesheet" href="../css/conversa-demo.css?v=32">
+  <link rel="stylesheet" href="../css/index-home.css?v=71">
+  <link rel="stylesheet" href="../css/conversa-demo.css?v=33">
+  <link rel="stylesheet" href="../css/pricing-visibility.css?v=2">
 </head>
 <body class="oe-page oe-pro oe-page--home">
 <a class="oe-skip" href="#mainContent">Skip to content</a>
@@ -190,6 +194,16 @@
 <main id="mainContent">
   <h1 class="oe-visually-hidden">Ouviescrevi — Free AI Audio & Video Transcription</h1>
   <div id="adminContent">
+    <aside id="oeAccountNav" class="oe-account-nav" hidden>
+      <p class="oe-account-nav__label">Navigation</p>
+      <nav class="oe-account-nav__list" aria-label="Account">
+        <button type="button" class="oe-account-nav__btn is-active" data-oe-nav="transcribe">Transcribe</button>
+        <button type="button" class="oe-account-nav__btn" data-oe-nav="history">History</button>
+        <a class="oe-account-nav__link" href="resumo.html">Summary</a>
+        <a class="oe-account-nav__link" href="perguntas.html">Questions</a>
+        <a class="oe-account-nav__link" href="ajuda.html">Help</a>
+      </nav>
+    </aside>
     <p class="oe-home-hero">You heard it. <span class="oe-home-hero__l2">We write it.</span></p>
     <p id="cmsHomeIntro" class="oe-home-intro" data-cms-key="en_home_intro_html" data-cms-mode="html">
       <strong>Upload audio or video and get text in minutes.</strong><br>
@@ -217,6 +231,10 @@
         <small class="oe-file-hint">Limit: 500 MB — long file? Pick only the part you need as text.</small>
       </div>
 
+      <div id="videoPreviewWrap" class="oe-video-preview hidden" aria-label="Video preview">
+        <video id="uploadVideoPreview" controls playsinline preload="metadata"></video>
+      </div>
+
       <div class="oe-upload-actions">
       <button type="submit" id="btnTranscribe" class="oe-btn-transcribe">
         <span class="oe-btn-transcribe__label">🎙️ Transcribe</span>
@@ -228,7 +246,7 @@
       <button type="button" id="btnClear">🧹 Clear All</button>
       </div>
       <ul class="oe-home-facts" style="list-style:none;margin:12px 0 0;padding:0;font-size:.82rem;line-height:1.45;opacity:.8">
-        <li>Free: 3 transcriptions a day without an account, 20 with one</li>
+        <li>Free: 3 transcriptions a day without an account, 20 with one<span data-pricing-only> · <a href="precos.html">Pro €9.99/month</a> · cancel anytime</span></li>
         <li>🔒 Audio is deleted from the server minutes after transcription. Transcription is done by OpenAI (USA). <a href="privacy.html">Privacy</a></li>
       </ul>
 
@@ -270,16 +288,17 @@
           <p class="oe-home-panel__hint">When you transcribe your file, the result appears here, editable and ready to use.</p>
         </div>
 
-    </div>
-    </div>
+        <div id="loading" class="oe-loading hidden" aria-live="polite">
+          <p class="oe-loading__eyebrow" id="loadingEyebrow">Processing</p>
+          <p class="status oe-loading__status" id="transcricaoStatus">🔄 Preparing...</p>
+          <p id="timerTranscricao" class="oe-loading__timer hidden">⏳ 00:00</p>
+          <div id="progressWrap">
+            <div id="progressBar"></div>
+          </div>
+          <p class="oe-loading__hint">Don't close this page — progress appears here.</p>
+        </div>
 
-    <div id="loading" class="hidden">
-      <p class="status" id="transcricaoStatus">🔄 Preparing...</p>
-      <p id="timerTranscricao" class="hidden">⏳ 00:00</p>
-      <div id="progressWrap"><div id="progressBar"></div></div>
-    </div>
-
-    <div id="output" class="hidden">
+    <div id="output" class="oe-output hidden">
       <h3>Transcription:</h3>
       <textarea id="transcriptionText" readonly></textarea>
       <div style="text-align:right;margin-top:5px;">
@@ -362,6 +381,12 @@
         </div>
       </div>
     </div>
+    </div>
+    </div>
+
+
+    <div id="uploadAlert" class="oe-upload-alert hidden" role="alert"></div>
+
   </div>
 
   <!-- Translate modal (SEM display inline!) -->
@@ -380,7 +405,37 @@
     </div>
   </div>
 
-  <section id="apresentacaoSEO" style="max-width:800px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;color:#333;font-size:1.1em;box-shadow:0 4px 12px rgba(0,0,0,.1);">
+      <p id="quotaBadge" class="oe-quota-badge hidden" aria-live="polite"></p>
+
+    <section id="historyPanel" class="oe-history-panel hidden" aria-labelledby="historyPanelTitle">
+      <header class="oe-history-panel__head">
+        <h2 id="historyPanelTitle" class="oe-history-panel__title">Your transcriptions</h2>
+        <span id="historyCount" class="oe-history-panel__count" hidden></span>
+        <button type="button" id="btnRefreshHistory" class="oe-history-panel__refresh">Refresh</button>
+      </header>
+      <div class="oe-history-split">
+        <div class="oe-history-split__list">
+          <div class="oe-history-panel__search">
+            <label class="oe-sr-only" for="historySearch">Search history</label>
+            <input type="search" id="historySearch" class="oe-history-panel__search-input" placeholder="Search by name or text…" autocomplete="off">
+            <button type="button" id="btnClearHistorySearch" class="oe-history-panel__search-clear" title="Clear search">Clear</button>
+          </div>
+          <ul id="historyList" class="oe-history-list" aria-live="polite"></ul>
+          <p id="historyEmpty" class="oe-history-empty hidden">You don't have any saved transcriptions in this account yet.</p>
+        </div>
+        <aside class="oe-history-reader" id="historyReader" aria-live="polite">
+          <p class="oe-history-reader__empty" id="historyReaderEmpty">Choose a transcription to see the full text here.</p>
+          <div class="oe-history-reader__view hidden" id="historyReaderView">
+            <h3 class="oe-history-reader__title" id="historyReaderTitle"></h3>
+            <p class="oe-history-reader__meta" id="historyReaderMeta"></p>
+            <pre class="oe-history-reader__text" id="historyReaderText"></pre>
+            <button type="button" id="historyReaderUse" class="oe-history-tool">Use in editor</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+<section id="apresentacaoSEO" style="max-width:800px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;color:#333;font-size:1.1em;box-shadow:0 4px 12px rgba(0,0,0,.1);">
     <h2 style="color:var(--primary);">🧠 What is Ouviescrevi?</h2>
     <p>Ouviescrevi is an online tool that uses Artificial Intelligence (AI) to <strong>automatically transcribe audio and video</strong>, generate <strong>smart summaries</strong>, <strong>translate</strong> texts, <strong>correct mistakes</strong>, and even <strong>convert files like Word to PDF</strong>, image to text, and much more.</p>
     <p>Ideal for <strong>teachers</strong>, <strong>journalists</strong>, <strong>students</strong>, <strong>companies</strong>, and anyone who needs to turn voice into text quickly and for free.</p>
@@ -400,6 +455,11 @@
 <script src="../js/ouviescrevi-api.js?v=28"></script>
 <script src="../js/transcript-chat.js?v=3" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="../js/pricing-visibility.js?v=26"></script>
+<script src="../js/history-ui.js?v=31"></script>
+<script src="../js/upsell-ui.js?v=29"></script>
+<script src="/js/feedback-pulse.js?v=1"></script>
+<script src="/js/media-trim-ui.js?v=51"></script>
 <script>
   const ADMIN_EMAIL = "admin@ouviescrevi.pt";
   let API_BASE = "";
@@ -455,22 +515,144 @@
   const btnClear = document.getElementById("btnClear");
   const btnSubtitleVideo = document.getElementById("btnSubtitleVideo");
 
+
+  let videoObjectURL = null;
+  function oeAviso(msg){
+    const el = document.getElementById("uploadAlert");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function oeLimparAviso(){
+    const el = document.getElementById("uploadAlert");
+    if (el) el.classList.add("hidden");
+  }
+  function oeFicheiroEscolhido(file){
+    if (!file) return;
+    oeLimparAviso();
+    if (videoObjectURL) { URL.revokeObjectURL(videoObjectURL); videoObjectURL = null; }
+    const isVid = isVideoFile(file);
+    if (isVid) videoObjectURL = URL.createObjectURL(file);
+    oeEscolherTrecho(file, isVid, videoObjectURL);
+    ensureApi().then(() => oeBotoesUpload(file, true)).catch(() => {});
+  }
+  // Histórico/quota, upsell e feedback depois de uma transcrição (iguais à página PT).
+  function oeAposTranscricao(){
+    if (window.OuviescreviHistory) {
+      OuviescreviHistory.refreshQuota().then(function (q) {
+        if (window.OuviescreviUpsell) OuviescreviUpsell.afterTranscriptionSuccess(q);
+        OuviescreviHistory.loadHistory();
+      });
+    } else if (window.OuviescreviUpsell) {
+      OuviescreviUpsell.afterTranscriptionSuccess();
+    }
+    if (window.OuviescreviFeedback) OuviescreviFeedback.maybeAskAfterTranscription();
+  }
+  function oeLimiteDiario(){
+    if (!window.OuviescreviUpsell) return;
+    if (window.OuviescreviHistory) {
+      OuviescreviHistory.refreshQuota().then(function (q) { OuviescreviUpsell.showLimit(q || {}); });
+    } else {
+      OuviescreviUpsell.showLimit({});
+    }
+  }
+  // Pré-visualização do vídeo + painel «ficheiro longo — escolher trecho» (js/media-trim-ui.js).
+  function oeMostrarPreVideo(file, objectUrl){
+    var wrap = document.getElementById("videoPreviewWrap");
+    var vid = document.getElementById("uploadVideoPreview");
+    if (!wrap || !vid) return;
+    if (file && objectUrl) {
+      vid.src = objectUrl;
+      vid.load();
+      wrap.classList.remove("hidden");
+    } else {
+      vid.pause();
+      vid.removeAttribute("src");
+      vid.load();
+      wrap.classList.add("hidden");
+    }
+  }
+  function oeEscolherTrecho(file, isVid, videoUrl){
+    oeMostrarPreVideo(isVid ? file : null, isVid ? videoUrl : null);
+    if (!window.OuviescreviMediaTrim) return;
+    if (OuviescreviAPI.getMaxFileSizeMb) OuviescreviMediaTrim.setMaxFileMb(OuviescreviAPI.getMaxFileSizeMb());
+    OuviescreviMediaTrim.onFileSelected(file, {
+      objectUrl: isVid ? videoUrl : URL.createObjectURL(file),
+      isVideo: isVid,
+    }).then(function () { oeBotoesUpload(file, true); });
+  }
+  function oeBotoesUpload(file, comAviso){
+    if (!file || !window.OuviescreviMediaTrim) return;
+    if (!loading.classList.contains("hidden")) return; // a transcrever: não reativar os botões
+    var ok = OuviescreviMediaTrim.canUploadFile(file);
+    if (ok) oeLimparAviso();
+    else if (comAviso) oeAviso(OuviescreviMediaTrim.uploadBlockReason(file));
+    btnTranscribe.disabled = !ok;
+    btnSubtitleVideo.disabled = !ok || !isVideoFile(file);
+  }
+  window.addEventListener("oe-trim-change", function () {
+    oeBotoesUpload(document.getElementById("fileInput").files[0], false);
+  });
+  // Antes de enviar: espera pela escolha do trecho e corta/extrai o áudio no browser se preciso.
+  async function oePodeEnviar(file){
+    if (!window.OuviescreviMediaTrim) return true;
+    if (OuviescreviMediaTrim.shouldHoldForChoice(file)) {
+      await OuviescreviMediaTrim.onFileSelected(file, {
+        objectUrl: isVideoFile(file) ? document.getElementById("uploadVideoPreview").src : null,
+        isVideo: isVideoFile(file),
+      });
+      if (OuviescreviMediaTrim.isChoicePanelOpen(file)) {
+        document.getElementById("oeTrimPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return false;
+      }
+    }
+    if (!OuviescreviMediaTrim.canUploadFile(file)) {
+      oeAviso(OuviescreviMediaTrim.uploadBlockReason(file));
+      return false;
+    }
+    return true;
+  }
+  function oeMostrar(el){
+    const topo = el.getBoundingClientRect().top;
+    if (topo < 0 || topo > window.innerHeight - 160) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  async function oeAnexarFicheiro(formData, file, statusEl, comVideo){
+    if (!window.OuviescreviMediaTrim) { formData.append("file", file); return; }
+    var prepared = await OuviescreviMediaTrim.prepareForUpload(file, function (msg) {
+      if (statusEl) statusEl.textContent = msg;
+    }, comVideo ? undefined : { audioOnly: true });
+    formData.append("file", prepared.file);
+    if (!prepared.trimmed) OuviescreviMediaTrim.appendToFormData(formData);
+  }
+
+  let oeAPreparar = false;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    await ensureApi();
+    // Um só envio de cada vez, mesmo com vários cliques enquanto o servidor acorda.
+    if (oeAPreparar || !loading.classList.contains("hidden")) return;
     const file = document.getElementById("fileInput").files[0];
     if (!file) return;
+    oeAPreparar = true;
+    try {
+      await ensureApi();
+      if (!(await oePodeEnviar(file))) return;
+    } finally {
+      oeAPreparar = false;
+    }
+    oeLimparAviso();
 
     output.classList.add("hidden");
     transcriptionText.value = "";
     document.getElementById("subsBox").classList.add("hidden");
     document.getElementById("subsWarn").classList.add("hidden");
     loading.classList.remove("hidden");
+    oeMostrar(loading);
     progressBar.style.width = "0%";
 
     btnTranscribe.disabled = true;
     btnStartRec.disabled = true;
-    btnSubtitleVideo.disabled = !isVideoFile(file);
+    btnSubtitleVideo.disabled = true;
     btnTranscribe.style.opacity = .6;
     btnStartRec.style.opacity = .6;
 
@@ -481,10 +663,22 @@
     const interval=setInterval(()=>{ if(progress<90){ progress+=Math.random()*5; progressBar.style.width=`${progress.toFixed(1)}%`; } },200);
 
     const formData = new FormData();
-    formData.append("file", file);
+    try {
+      stopStatusAnimation(statusEl);
+      await oeAnexarFicheiro(formData, file, statusEl);
+      startStatusAnimation(statusEl);
+    } catch (prepErr) {
+      clearInterval(interval);
+      stopTranscriptionTimer();
+      loading.classList.add("hidden");
+      oeAviso((prepErr && prepErr.message) || "Couldn't prepare the file.");
+      btnTranscribe.disabled = false; btnStartRec.disabled = false; btnSubtitleVideo.disabled = !isVideoFile(file);
+      btnTranscribe.style.opacity = 1; btnStartRec.style.opacity = 1;
+      return;
+    }
     if (window.OuviescreviJobs) OuviescreviJobs.appendAnalyticsFields(formData);
 
-    let success=false, data={};
+    let success=false, dailyLimit=false, data={};
     for (let attempt=1; attempt<=3 && !success; attempt++){
       try{
         if (attempt===2){ stopStatusAnimation(statusEl); statusEl.textContent="😓 Tricky... trying again with stronger settings!"; }
@@ -496,6 +690,7 @@
         clearTimeout(to);
 
         let txt=await res.text(); try{ data=JSON.parse(txt); }catch{ data={ error:`Invalid server response (${res.status})` }; }
+        if (res.status===429) { dailyLimit=true; data={ error: data.detail||data.error }; break; }
         if (!res.ok) throw new Error(data.error||`Error ${res.status}`);
         if (data.job_id && window.OuviescreviJobs) {
           clearInterval(interval);
@@ -531,6 +726,7 @@
       transcriptionText.value=finalText;
       output.classList.remove("hidden");
       statusEl.textContent="✅ Transcription completed successfully!";
+      oeAposTranscricao();
     }else{
       const warn=data.warning?`\n\nℹ️ ${data.warning}`:"";
       transcriptionText.value=("❌ We couldn't get the transcription. Please try again later."+warn).trim();
@@ -538,8 +734,11 @@
       statusEl.textContent="⚠️ We couldn't transcribe it this time.";
       document.getElementById("btnRetry").classList.remove("hidden");
       lastAttemptFailed=true;
+      if (dailyLimit) oeLimiteDiario();
     }
 
+    loading.classList.add("hidden");
+    oeMostrar(output);
     setTimeout(()=>{
       loading.classList.add("hidden");
       progressBar.style.width="0%";
@@ -555,6 +754,7 @@
   btnSubtitleVideo.addEventListener("click", subtitleVideo);
 
   async function subtitleVideo(){
+    await ensureApi();
     const file=document.getElementById("fileInput").files[0];
     if (!file) return alert("⚠️ No file selected.");
     if (!isVideoFile(file)) return alert("⚠️ This option is for video files only.");
@@ -572,12 +772,12 @@
     let p=0; const interval=setInterval(()=>{ if(p<90){ p+=Math.random()*5; progressBar.style.width=`${p.toFixed(1)}%`; }},200);
 
     const formData=new FormData();
-    formData.append("file", file);
     if (window.OuviescreviJobs) OuviescreviJobs.appendAnalyticsFields(formData);
     formData.append("token", API_TOKEN);
     if (typeof getStyle === "function") formData.append("style", JSON.stringify(getStyle()));
 
     try{
+      await oeAnexarFicheiro(formData, file, statusEl, true);
       const controller=new AbortController();
       const to=setTimeout(()=>controller.abort(),180000);
       const res=await fetch(`${API_BASE}/video-subs`,{ method:"POST", body:formData, headers:OuviescreviAPI.authHeaders(), signal:controller.signal });
@@ -609,7 +809,9 @@
       }
 
       document.getElementById("subsBox").classList.remove("hidden");
+      loading.classList.add("hidden");
       output.classList.remove("hidden");
+      oeMostrar(output);
       statusEl.textContent="✅ Subtitles generated successfully!";
     }catch(err){
       clearInterval(interval);
@@ -617,11 +819,8 @@
       stopStatusAnimation(statusEl);
       stopTranscriptionTimer();
 
-      output.classList.remove("hidden");
       statusEl.textContent="❌ Could not generate subtitles.";
-      const warn=document.getElementById("subsWarn");
-      warn.textContent="❌ "+(err.message||"Unexpected error while contacting the API.");
-      warn.classList.remove("hidden");
+      oeAviso("❌ "+(err.message||"Unexpected error while contacting the API."));
     }finally{
       setTimeout(()=>{ loading.classList.add("hidden"); progressBar.style.width="0%"; },800);
       btnTranscribe.disabled=false; btnStartRec.disabled=false; btnSubtitleVideo.disabled=!isVideoFile(file);
@@ -719,6 +918,7 @@
     mediaRecorder.onerror=()=>{ status.textContent="❌ Recorder error. Try again."; };
 
     mediaRecorder.onstop=async ()=>{
+      await ensureApi();
       clearInterval(recordTimerInterval);
       timer.classList.add("hidden"); timer.textContent="⏱️ 00:00";
       stream.getTracks().forEach(t=>t.stop());
@@ -738,6 +938,7 @@
       formData.append("file", blob, `recording.${ext}`);
 
       status.textContent="🕐 Processing audio...";
+      output.classList.add("hidden");
       loading.classList.remove("hidden");
       progressBar.style.width="0%";
       startStatusAnimation(statusEl);
@@ -753,11 +954,18 @@
 
         let data={}; let txt=await res.text(); try{ data=JSON.parse(txt); }catch{ data={ error:`Invalid response (${res.status})` }; }
 
-        transcriptionText.value=data.formatted || data.transcription || "⚠️ Error transcribing.";
+        if (res.status === 429) oeLimiteDiario();
+        if (data.job_id && window.OuviescreviJobs) data = await OuviescreviJobs.awaitTranscribeResult(data, { statusEl: statusEl, progressBar: progressBar });
+        const recebido = data.formatted || data.transcription || data.text || "";
+        if (!recebido.trim()) throw new Error(data.detail || data.error || "Couldn't get the text from this recording.");
+        transcriptionText.value = recebido;
+        loading.classList.add("hidden");
         output.classList.remove("hidden");
         status.textContent="✅ Transcription completed!";
+        oeAposTranscricao();
+        oeMostrar(output);
       }catch(err){
-        status.textContent=err.name==="AbortError" ? "⏰ Timeout. Try again." : "❌ Error processing audio.";
+        status.textContent=err.name==="AbortError" ? "⏰ Timeout. Try again." : "❌ " + (err.message || "Error processing audio.");
       }finally{
         clearInterval(anim);
         progressBar.style.width="100%";
@@ -898,6 +1106,9 @@
   function copyBoxText(id, btn){ const t=document.getElementById(id).textContent.trim(); if (!t) return; navigator.clipboard.writeText(t).then(()=>{ btn.textContent="✅ Copied!"; setTimeout(()=>btn.textContent="📋 Copy All",2000); }); }
 
   function clearAll(){
+    oeLimparAviso();
+    oeMostrarPreVideo(null);
+    if (window.OuviescreviMediaTrim) OuviescreviMediaTrim.hide();
     const fileInput=document.getElementById("fileInput");
     fileInput.value=""; document.getElementById("fileName").textContent="No file selected";
     transcriptionText.value=""; output.classList.add("hidden");
@@ -931,6 +1142,7 @@
 
   // Drag & drop + ticker + header/footer
   document.addEventListener("DOMContentLoaded", () => {
+    if (window.OuviescreviHistory) OuviescreviHistory.init();
     const dropZone=document.getElementById("dropZone");
     const fileInput=document.getElementById("fileInput");
     const fileNameDisplay=document.getElementById("fileName");
@@ -944,12 +1156,14 @@
         fileInput.files=e.dataTransfer.files;
         fileNameDisplay.textContent=`File: ${fileInput.files[0].name}`;
         btnSubtitleVideo.disabled=!isVideoFile(fileInput.files[0]);
+        oeFicheiroEscolhido(fileInput.files[0]);
       }
     });
     fileInput.addEventListener("change", ()=>{
       if (fileInput.files.length>0){
         fileNameDisplay.textContent=`File: ${fileInput.files[0].name}`;
         btnSubtitleVideo.disabled=!isVideoFile(fileInput.files[0]);
+        oeFicheiroEscolhido(fileInput.files[0]);
       } else {
         fileNameDisplay.textContent="No file selected";
         btnSubtitleVideo.disabled=true;
@@ -1014,7 +1228,7 @@
   })();
 </script>
 <div id="footer"></div>
-<script src="../js/share-ui.js?v=29"></script>
+<script src="../js/share-ui.js?v=31"></script>
 <script>
 // Loading nos botões de ações com IA (helper em js/ouviescrevi-ui.js).
 (function wire() {

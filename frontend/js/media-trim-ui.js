@@ -1,6 +1,366 @@
 (function (global) {
   "use strict";
 
+  /** Textos visíveis: PT por omissão; EN/ES/FR/DE pelo <html lang>. */
+  var TR = {
+   "en": {
+    "Escolher trecho a transcrever": "Choose the part to transcribe",
+    "Ficheiro longo — o que queres transcrever?": "Long file — what do you want to transcribe?",
+    "Modo de transcrição": "Transcription mode",
+    "Ficheiro completo — todo o áudio": "Whole file — all the audio",
+    "Só um trecho — escolhe início e fim": "Just a part — choose start and end",
+    "Início do trecho": "Start of the part",
+    "Fim do trecho": "End of the part",
+    "Primeiros 15 min": "First 15 min",
+    "Primeiros 30 min": "First 30 min",
+    "Primeira hora": "First hour",
+    "Em ficheiros muito grandes (500+ MB) o corte pode demorar 1–3 minutos — vês o progresso ao clicar em Transcrever.": "For very large files (500+ MB) cutting can take 1–3 minutes — you'll see the progress after clicking Transcribe.",
+    "▶ Ouvir / ver trecho": "▶ Play / watch the part",
+    "⏹ Parar": "⏹ Stop",
+    "Trecho: ": "Part: ",
+    "Este ficheiro passa o limite de ": "This file is over the ",
+    " MB para upload de vídeo. Podes escolher «Ficheiro completo» — extraímos só o áudio no browser (rápido) — ou «Só um trecho».": " MB video upload limit. You can choose «Whole file» — we extract just the audio in your browser (fast) — or «Just a part».",
+    "Com um trecho escolhido, cortamos no teu dispositivo antes do envio.": "With a part chosen, we cut it on your device before uploading.",
+    "Ficheiro completo: extraímos o áudio no browser e enviamos só o som (mais rápido).": "Whole file: we extract the audio in your browser and upload only the sound (faster).",
+    "a ler a duração…": "reading the duration…",
+    "duração indisponível": "duration unavailable",
+    "Nenhum ficheiro selecionado.": "No file selected.",
+    "Ajusta o trecho ou escolhe «Ficheiro completo» (extraímos o áudio no browser).": "Adjust the part or choose «Whole file» (we extract the audio in your browser).",
+    "Ajusta o início e fim do trecho.": "Adjust the start and end of the part.",
+    "A carregar ferramenta de corte (pode demorar em ficheiros grandes)": "Loading the cutting tool (may take a while for large files)",
+    "A descarregar motor FFmpeg…": "Downloading the FFmpeg engine…",
+    "A cortar no browser… ": "Cutting in your browser… ",
+    "A preparar FFmpeg WASM…": "Preparing FFmpeg WASM…",
+    "A carregar motor de corte rápido": "Loading the fast cutting engine",
+    "WebCodecs indisponível neste browser.": "WebCodecs is not available in this browser.",
+    "A analisar vídeo Meet/ecrã (ficheiros grandes demoram)": "Analysing Meet/screen video (large files take longer)",
+    "A abrir o vídeo para cortar": "Opening the video for cutting",
+    "A extrair áudio do trecho (rápido)… ": "Extracting the part's audio (fast)… ",
+    "A cortar vídeo do trecho (rápido)… ": "Cutting the part's video (fast)… ",
+    "Trecho vazio.": "Empty part.",
+    "Áudio do trecho pronto (": "Part audio ready (",
+    "Vídeo do trecho pronto (": "Part video ready (",
+    "A montar o ficheiro para cortar (~": "Loading the file for cutting (~",
+    "A cortar o trecho com FFmpeg (~": "Cutting the part with FFmpeg (~",
+    " min de áudio)…": " min of audio)…",
+    "Trecho FFmpeg vazio.": "Empty FFmpeg part.",
+    "Trecho pronto (": "Part ready (",
+    "Pré-visualização do vídeo indisponível.": "Video preview unavailable.",
+    "O browser não consegue gravar áudio deste vídeo.": "Your browser can't record audio from this video.",
+    "Web Audio API indisponível neste browser.": "Web Audio API is not available in this browser.",
+    "A gravar áudio do trecho (~": "Recording the part's audio (~",
+    " min em tempo real — método lento)…": " min in real time — slow method)…",
+    "Falha ao gravar áudio.": "Audio recording failed.",
+    "A gravar áudio do trecho… ": "Recording the part's audio… ",
+    "A fechar extração do trecho…": "Finishing the part extraction…",
+    "Não foi possível posicionar o vídeo no início do trecho (gravações Meet por vezes não permitem salto preciso).": "Couldn't move the video to the start of the part (Meet recordings sometimes don't allow precise seeking).",
+    "O início do trecho está demasiado perto do fim do vídeo.": "The start of the part is too close to the end of the video.",
+    "Falha ao carregar o vídeo para gravar o áudio.": "Failed to load the video to record its audio.",
+    "Falha ao gravar áudio do trecho.": "Failed to record the part's audio.",
+    "O áudio do trecho ficou quase vazio (": "The part's audio came out almost empty (",
+    " KB) — tipicamente silêncio (falha comum em gravações Meet). ": " KB) — usually silence (a common issue with Meet recordings). ",
+    "Clica «Primeiros 15 min», espera a extração FFmpeg terminar, e tenta no Chrome/Edge.": "Click «First 15 min», wait for the FFmpeg extraction to finish, and try in Chrome/Edge.",
+    "O áudio extraído no browser parece silêncio (sem energia útil). ": "The audio extracted in your browser seems to be silence. ",
+    "Tenta «Só um trecho» (ex.: primeiros 15 min) ou outro browser (Chrome/Edge).": "Try «Just a part» (e.g. first 15 min) or another browser (Chrome/Edge).",
+    "A extrair áudio do trecho com FFmpeg…": "Extracting the part's audio with FFmpeg…",
+    "FFmpeg falhou — a tentar corte rápido (WebAV)…": "FFmpeg failed — trying fast cutting (WebAV)…",
+    "A gravar só o áudio em tempo real (~": "Recording just the audio in real time (~",
+    " min). Não feches a página…": " min). Don't close the page…",
+    "Não foi possível extrair o áudio deste trecho": "Couldn't extract the audio from this part",
+    ". Tenta um trecho ≤ 15 min ou comprime o vídeo antes.": ". Try a part of ≤ 15 min or compress the video first.",
+    "O trecho ainda fica com ~": "The part is still ~",
+    " MB (limite ": " MB (limit ",
+    " MB). Escolhe um trecho mais curto.": " MB). Choose a shorter part.",
+    "Corte WebAV falhou — a tentar FFmpeg…": "WebAV cutting failed — trying FFmpeg…",
+    "A extrair só o áudio do trecho no browser…": "Extracting just the part's audio in your browser…",
+    "A cortar o trecho no browser…": "Cutting the part in your browser…",
+    "Não foi possível cortar este trecho no browser": "Couldn't cut this part in your browser",
+    ". Tenta Chrome/Edge, um trecho mais curto (estimativa ~": ". Try Chrome/Edge, a shorter part (estimate ~",
+    " MB), ou comprime o vídeo antes de enviar.": " MB), or compress the video before uploading.",
+    "A ler a duração do vídeo…": "Reading the video duration…",
+    "A extrair o áudio no browser (mais rápido que enviar o vídeo inteiro)…": "Extracting the audio in your browser (faster than uploading the whole video)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio.": "Couldn't read the video duration to extract the audio.",
+    "Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…": "Audio extraction failed — uploading the original video (slower but reliable)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio completo.": "Couldn't read the video duration to extract the full audio.",
+    "A extrair o áudio no browser (mais rápido que enviar ": "Extracting the audio in your browser (faster than uploading ",
+    " MB de vídeo)…": " MB of video)…",
+    "A extrair o áudio do ficheiro completo no browser…": "Extracting the audio of the whole file in your browser…",
+    "Não foi possível extrair o áudio completo. Tenta «Só um trecho» (ex.: primeiros 15 min).": "Couldn't extract the full audio. Try «Just a part» (e.g. first 15 min).",
+    "Trecho inválido — ajusta início e fim.": "Invalid part — adjust start and end.",
+    "Não foi possível cortar no browser. Escolhe um trecho mais curto (ex.: primeiros 15 min) ou comprime o vídeo antes de enviar — não enviamos o ficheiro completo.": "Couldn't cut in your browser. Choose a shorter part (e.g. first 15 min) or compress the video before uploading — we don't upload the whole file.",
+    "Corte local falhou — a enviar ficheiro (": "Local cutting failed — uploading the file (",
+    " MB). O servidor usa só o trecho.": " MB). The server uses only the part."
+   },
+   "es": {
+    "Escolher trecho a transcrever": "Elegir el fragmento a transcribir",
+    "Ficheiro longo — o que queres transcrever?": "Archivo largo — ¿qué quieres transcribir?",
+    "Modo de transcrição": "Modo de transcripción",
+    "Ficheiro completo — todo o áudio": "Archivo completo — todo el audio",
+    "Só um trecho — escolhe início e fim": "Solo un fragmento — elige inicio y fin",
+    "Início do trecho": "Inicio del fragmento",
+    "Fim do trecho": "Fin del fragmento",
+    "Primeiros 15 min": "Primeros 15 min",
+    "Primeiros 30 min": "Primeros 30 min",
+    "Primeira hora": "Primera hora",
+    "Em ficheiros muito grandes (500+ MB) o corte pode demorar 1–3 minutos — vês o progresso ao clicar em Transcrever.": "En archivos muy grandes (500+ MB) el corte puede tardar 1–3 minutos — verás el progreso al pulsar Transcribir.",
+    "▶ Ouvir / ver trecho": "▶ Escuchar / ver fragmento",
+    "⏹ Parar": "⏹ Parar",
+    "Trecho: ": "Fragmento: ",
+    "Este ficheiro passa o limite de ": "Este archivo supera el límite de ",
+    " MB para upload de vídeo. Podes escolher «Ficheiro completo» — extraímos só o áudio no browser (rápido) — ou «Só um trecho».": " MB para subir vídeo. Puedes elegir «Archivo completo» — extraemos solo el audio en el navegador (rápido) — o «Solo un fragmento».",
+    "Com um trecho escolhido, cortamos no teu dispositivo antes do envio.": "Con un fragmento elegido, lo cortamos en tu dispositivo antes de enviarlo.",
+    "Ficheiro completo: extraímos o áudio no browser e enviamos só o som (mais rápido).": "Archivo completo: extraemos el audio en el navegador y enviamos solo el sonido (más rápido).",
+    "a ler a duração…": "leyendo la duración…",
+    "duração indisponível": "duración no disponible",
+    "Nenhum ficheiro selecionado.": "Ningún archivo seleccionado.",
+    "Ajusta o trecho ou escolhe «Ficheiro completo» (extraímos o áudio no browser).": "Ajusta el fragmento o elige «Archivo completo» (extraemos el audio en el navegador).",
+    "Ajusta o início e fim do trecho.": "Ajusta el inicio y el fin del fragmento.",
+    "A carregar ferramenta de corte (pode demorar em ficheiros grandes)": "Cargando la herramienta de corte (puede tardar con archivos grandes)",
+    "A descarregar motor FFmpeg…": "Descargando el motor FFmpeg…",
+    "A cortar no browser… ": "Cortando en el navegador… ",
+    "A preparar FFmpeg WASM…": "Preparando FFmpeg WASM…",
+    "A carregar motor de corte rápido": "Cargando el motor de corte rápido",
+    "WebCodecs indisponível neste browser.": "WebCodecs no está disponible en este navegador.",
+    "A analisar vídeo Meet/ecrã (ficheiros grandes demoram)": "Analizando vídeo de Meet/pantalla (los archivos grandes tardan)",
+    "A abrir o vídeo para cortar": "Abriendo el vídeo para cortar",
+    "A extrair áudio do trecho (rápido)… ": "Extrayendo el audio del fragmento (rápido)… ",
+    "A cortar vídeo do trecho (rápido)… ": "Cortando el vídeo del fragmento (rápido)… ",
+    "Trecho vazio.": "Fragmento vacío.",
+    "Áudio do trecho pronto (": "Audio del fragmento listo (",
+    "Vídeo do trecho pronto (": "Vídeo del fragmento listo (",
+    "A montar o ficheiro para cortar (~": "Montando el archivo para cortar (~",
+    "A cortar o trecho com FFmpeg (~": "Cortando el fragmento con FFmpeg (~",
+    " min de áudio)…": " min de audio)…",
+    "Trecho FFmpeg vazio.": "Fragmento FFmpeg vacío.",
+    "Trecho pronto (": "Fragmento listo (",
+    "Pré-visualização do vídeo indisponível.": "Vista previa del vídeo no disponible.",
+    "O browser não consegue gravar áudio deste vídeo.": "El navegador no puede grabar el audio de este vídeo.",
+    "Web Audio API indisponível neste browser.": "Web Audio API no está disponible en este navegador.",
+    "A gravar áudio do trecho (~": "Grabando el audio del fragmento (~",
+    " min em tempo real — método lento)…": " min en tiempo real — método lento)…",
+    "Falha ao gravar áudio.": "Error al grabar el audio.",
+    "A gravar áudio do trecho… ": "Grabando el audio del fragmento… ",
+    "A fechar extração do trecho…": "Terminando la extracción del fragmento…",
+    "Não foi possível posicionar o vídeo no início do trecho (gravações Meet por vezes não permitem salto preciso).": "No se pudo situar el vídeo al inicio del fragmento (las grabaciones de Meet a veces no permiten saltos precisos).",
+    "O início do trecho está demasiado perto do fim do vídeo.": "El inicio del fragmento está demasiado cerca del final del vídeo.",
+    "Falha ao carregar o vídeo para gravar o áudio.": "Error al cargar el vídeo para grabar el audio.",
+    "Falha ao gravar áudio do trecho.": "Error al grabar el audio del fragmento.",
+    "O áudio do trecho ficou quase vazio (": "El audio del fragmento quedó casi vacío (",
+    " KB) — tipicamente silêncio (falha comum em gravações Meet). ": " KB) — normalmente silencio (fallo habitual en grabaciones de Meet). ",
+    "Clica «Primeiros 15 min», espera a extração FFmpeg terminar, e tenta no Chrome/Edge.": "Pulsa «Primeros 15 min», espera a que termine la extracción FFmpeg e inténtalo en Chrome/Edge.",
+    "O áudio extraído no browser parece silêncio (sem energia útil). ": "El audio extraído en el navegador parece silencio. ",
+    "Tenta «Só um trecho» (ex.: primeiros 15 min) ou outro browser (Chrome/Edge).": "Prueba «Solo un fragmento» (p. ej. primeros 15 min) u otro navegador (Chrome/Edge).",
+    "A extrair áudio do trecho com FFmpeg…": "Extrayendo el audio del fragmento con FFmpeg…",
+    "FFmpeg falhou — a tentar corte rápido (WebAV)…": "FFmpeg falló — probando el corte rápido (WebAV)…",
+    "A gravar só o áudio em tempo real (~": "Grabando solo el audio en tiempo real (~",
+    " min). Não feches a página…": " min). No cierres la página…",
+    "Não foi possível extrair o áudio deste trecho": "No se pudo extraer el audio de este fragmento",
+    ". Tenta um trecho ≤ 15 min ou comprime o vídeo antes.": ". Prueba un fragmento ≤ 15 min o comprime el vídeo antes.",
+    "O trecho ainda fica com ~": "El fragmento sigue ocupando ~",
+    " MB (limite ": " MB (límite ",
+    " MB). Escolhe um trecho mais curto.": " MB). Elige un fragmento más corto.",
+    "Corte WebAV falhou — a tentar FFmpeg…": "El corte WebAV falló — probando FFmpeg…",
+    "A extrair só o áudio do trecho no browser…": "Extrayendo solo el audio del fragmento en el navegador…",
+    "A cortar o trecho no browser…": "Cortando el fragmento en el navegador…",
+    "Não foi possível cortar este trecho no browser": "No se pudo cortar este fragmento en el navegador",
+    ". Tenta Chrome/Edge, um trecho mais curto (estimativa ~": ". Prueba Chrome/Edge, un fragmento más corto (estimación ~",
+    " MB), ou comprime o vídeo antes de enviar.": " MB), o comprime el vídeo antes de enviarlo.",
+    "A ler a duração do vídeo…": "Leyendo la duración del vídeo…",
+    "A extrair o áudio no browser (mais rápido que enviar o vídeo inteiro)…": "Extrayendo el audio en el navegador (más rápido que enviar el vídeo entero)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio.": "No se pudo leer la duración del vídeo para extraer el audio.",
+    "Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…": "La extracción de audio falló — enviando el vídeo original (más lento, pero fiable)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio completo.": "No se pudo leer la duración del vídeo para extraer el audio completo.",
+    "A extrair o áudio no browser (mais rápido que enviar ": "Extrayendo el audio en el navegador (más rápido que enviar ",
+    " MB de vídeo)…": " MB de vídeo)…",
+    "A extrair o áudio do ficheiro completo no browser…": "Extrayendo el audio del archivo completo en el navegador…",
+    "Não foi possível extrair o áudio completo. Tenta «Só um trecho» (ex.: primeiros 15 min).": "No se pudo extraer el audio completo. Prueba «Solo un fragmento» (p. ej. primeros 15 min).",
+    "Trecho inválido — ajusta início e fim.": "Fragmento no válido — ajusta inicio y fin.",
+    "Não foi possível cortar no browser. Escolhe um trecho mais curto (ex.: primeiros 15 min) ou comprime o vídeo antes de enviar — não enviamos o ficheiro completo.": "No se pudo cortar en el navegador. Elige un fragmento más corto (p. ej. primeros 15 min) o comprime el vídeo antes de enviarlo — no enviamos el archivo completo.",
+    "Corte local falhou — a enviar ficheiro (": "El corte local falló — enviando el archivo (",
+    " MB). O servidor usa só o trecho.": " MB). El servidor usa solo el fragmento."
+   },
+   "fr": {
+    "Escolher trecho a transcrever": "Choisir l'extrait à transcrire",
+    "Ficheiro longo — o que queres transcrever?": "Fichier long — que voulez-vous transcrire ?",
+    "Modo de transcrição": "Mode de transcription",
+    "Ficheiro completo — todo o áudio": "Fichier complet — tout l'audio",
+    "Só um trecho — escolhe início e fim": "Un extrait seulement — choisissez début et fin",
+    "Início do trecho": "Début de l'extrait",
+    "Fim do trecho": "Fin de l'extrait",
+    "Primeiros 15 min": "15 premières min",
+    "Primeiros 30 min": "30 premières min",
+    "Primeira hora": "Première heure",
+    "Em ficheiros muito grandes (500+ MB) o corte pode demorar 1–3 minutos — vês o progresso ao clicar em Transcrever.": "Pour les très gros fichiers (500+ Mo), la découpe peut prendre 1 à 3 minutes — vous verrez la progression en cliquant sur Transcrire.",
+    "▶ Ouvir / ver trecho": "▶ Écouter / voir l'extrait",
+    "⏹ Parar": "⏹ Arrêter",
+    "Trecho: ": "Extrait : ",
+    "Este ficheiro passa o limite de ": "Ce fichier dépasse la limite de ",
+    " MB para upload de vídeo. Podes escolher «Ficheiro completo» — extraímos só o áudio no browser (rápido) — ou «Só um trecho».": " Mo pour l'envoi de vidéo. Vous pouvez choisir « Fichier complet » — nous extrayons seulement l'audio dans le navigateur (rapide) — ou « Un extrait seulement ».",
+    "Com um trecho escolhido, cortamos no teu dispositivo antes do envio.": "Avec un extrait choisi, nous le découpons sur votre appareil avant l'envoi.",
+    "Ficheiro completo: extraímos o áudio no browser e enviamos só o som (mais rápido).": "Fichier complet : nous extrayons l'audio dans le navigateur et n'envoyons que le son (plus rapide).",
+    "a ler a duração…": "lecture de la durée…",
+    "duração indisponível": "durée indisponible",
+    "Nenhum ficheiro selecionado.": "Aucun fichier sélectionné.",
+    "Ajusta o trecho ou escolhe «Ficheiro completo» (extraímos o áudio no browser).": "Ajustez l'extrait ou choisissez « Fichier complet » (nous extrayons l'audio dans le navigateur).",
+    "Ajusta o início e fim do trecho.": "Ajustez le début et la fin de l'extrait.",
+    "A carregar ferramenta de corte (pode demorar em ficheiros grandes)": "Chargement de l'outil de découpe (peut prendre du temps pour les gros fichiers)",
+    "A descarregar motor FFmpeg…": "Téléchargement du moteur FFmpeg…",
+    "A cortar no browser… ": "Découpe dans le navigateur… ",
+    "A preparar FFmpeg WASM…": "Préparation de FFmpeg WASM…",
+    "A carregar motor de corte rápido": "Chargement du moteur de découpe rapide",
+    "WebCodecs indisponível neste browser.": "WebCodecs n'est pas disponible dans ce navigateur.",
+    "A analisar vídeo Meet/ecrã (ficheiros grandes demoram)": "Analyse de la vidéo Meet/écran (les gros fichiers prennent du temps)",
+    "A abrir o vídeo para cortar": "Ouverture de la vidéo pour la découpe",
+    "A extrair áudio do trecho (rápido)… ": "Extraction de l'audio de l'extrait (rapide)… ",
+    "A cortar vídeo do trecho (rápido)… ": "Découpe de la vidéo de l'extrait (rapide)… ",
+    "Trecho vazio.": "Extrait vide.",
+    "Áudio do trecho pronto (": "Audio de l'extrait prêt (",
+    "Vídeo do trecho pronto (": "Vidéo de l'extrait prête (",
+    "A montar o ficheiro para cortar (~": "Préparation du fichier pour la découpe (~",
+    "A cortar o trecho com FFmpeg (~": "Découpe de l'extrait avec FFmpeg (~",
+    " min de áudio)…": " min d'audio)…",
+    "Trecho FFmpeg vazio.": "Extrait FFmpeg vide.",
+    "Trecho pronto (": "Extrait prêt (",
+    "Pré-visualização do vídeo indisponível.": "Aperçu de la vidéo indisponible.",
+    "O browser não consegue gravar áudio deste vídeo.": "Le navigateur ne peut pas enregistrer l'audio de cette vidéo.",
+    "Web Audio API indisponível neste browser.": "Web Audio API n'est pas disponible dans ce navigateur.",
+    "A gravar áudio do trecho (~": "Enregistrement de l'audio de l'extrait (~",
+    " min em tempo real — método lento)…": " min en temps réel — méthode lente)…",
+    "Falha ao gravar áudio.": "Échec de l'enregistrement audio.",
+    "A gravar áudio do trecho… ": "Enregistrement de l'audio de l'extrait… ",
+    "A fechar extração do trecho…": "Fin de l'extraction de l'extrait…",
+    "Não foi possível posicionar o vídeo no início do trecho (gravações Meet por vezes não permitem salto preciso).": "Impossible de placer la vidéo au début de l'extrait (les enregistrements Meet ne permettent parfois pas un saut précis).",
+    "O início do trecho está demasiado perto do fim do vídeo.": "Le début de l'extrait est trop proche de la fin de la vidéo.",
+    "Falha ao carregar o vídeo para gravar o áudio.": "Échec du chargement de la vidéo pour enregistrer l'audio.",
+    "Falha ao gravar áudio do trecho.": "Échec de l'enregistrement de l'audio de l'extrait.",
+    "O áudio do trecho ficou quase vazio (": "L'audio de l'extrait est presque vide (",
+    " KB) — tipicamente silêncio (falha comum em gravações Meet). ": " Ko) — généralement du silence (problème fréquent avec les enregistrements Meet). ",
+    "Clica «Primeiros 15 min», espera a extração FFmpeg terminar, e tenta no Chrome/Edge.": "Cliquez sur « 15 premières min », attendez la fin de l'extraction FFmpeg et essayez dans Chrome/Edge.",
+    "O áudio extraído no browser parece silêncio (sem energia útil). ": "L'audio extrait dans le navigateur semble être du silence. ",
+    "Tenta «Só um trecho» (ex.: primeiros 15 min) ou outro browser (Chrome/Edge).": "Essayez « Un extrait seulement » (ex. : 15 premières min) ou un autre navigateur (Chrome/Edge).",
+    "A extrair áudio do trecho com FFmpeg…": "Extraction de l'audio de l'extrait avec FFmpeg…",
+    "FFmpeg falhou — a tentar corte rápido (WebAV)…": "FFmpeg a échoué — essai de la découpe rapide (WebAV)…",
+    "A gravar só o áudio em tempo real (~": "Enregistrement de l'audio seul en temps réel (~",
+    " min). Não feches a página…": " min). Ne fermez pas la page…",
+    "Não foi possível extrair o áudio deste trecho": "Impossible d'extraire l'audio de cet extrait",
+    ". Tenta um trecho ≤ 15 min ou comprime o vídeo antes.": ". Essayez un extrait ≤ 15 min ou compressez la vidéo avant.",
+    "O trecho ainda fica com ~": "L'extrait fait encore ~",
+    " MB (limite ": " Mo (limite ",
+    " MB). Escolhe um trecho mais curto.": " Mo). Choisissez un extrait plus court.",
+    "Corte WebAV falhou — a tentar FFmpeg…": "La découpe WebAV a échoué — essai avec FFmpeg…",
+    "A extrair só o áudio do trecho no browser…": "Extraction de l'audio seul de l'extrait dans le navigateur…",
+    "A cortar o trecho no browser…": "Découpe de l'extrait dans le navigateur…",
+    "Não foi possível cortar este trecho no browser": "Impossible de découper cet extrait dans le navigateur",
+    ". Tenta Chrome/Edge, um trecho mais curto (estimativa ~": ". Essayez Chrome/Edge, un extrait plus court (estimation ~",
+    " MB), ou comprime o vídeo antes de enviar.": " Mo), ou compressez la vidéo avant l'envoi.",
+    "A ler a duração do vídeo…": "Lecture de la durée de la vidéo…",
+    "A extrair o áudio no browser (mais rápido que enviar o vídeo inteiro)…": "Extraction de l'audio dans le navigateur (plus rapide que d'envoyer toute la vidéo)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio.": "Impossible de lire la durée de la vidéo pour extraire l'audio.",
+    "Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…": "L'extraction audio a échoué — envoi de la vidéo d'origine (plus lent, mais fiable)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio completo.": "Impossible de lire la durée de la vidéo pour extraire l'audio complet.",
+    "A extrair o áudio no browser (mais rápido que enviar ": "Extraction de l'audio dans le navigateur (plus rapide que d'envoyer ",
+    " MB de vídeo)…": " Mo de vidéo)…",
+    "A extrair o áudio do ficheiro completo no browser…": "Extraction de l'audio du fichier complet dans le navigateur…",
+    "Não foi possível extrair o áudio completo. Tenta «Só um trecho» (ex.: primeiros 15 min).": "Impossible d'extraire l'audio complet. Essayez « Un extrait seulement » (ex. : 15 premières min).",
+    "Trecho inválido — ajusta início e fim.": "Extrait invalide — ajustez le début et la fin.",
+    "Não foi possível cortar no browser. Escolhe um trecho mais curto (ex.: primeiros 15 min) ou comprime o vídeo antes de enviar — não enviamos o ficheiro completo.": "Impossible de découper dans le navigateur. Choisissez un extrait plus court (ex. : 15 premières min) ou compressez la vidéo avant l'envoi — nous n'envoyons pas le fichier complet.",
+    "Corte local falhou — a enviar ficheiro (": "La découpe locale a échoué — envoi du fichier (",
+    " MB). O servidor usa só o trecho.": " Mo). Le serveur n'utilise que l'extrait."
+   },
+   "de": {
+    "Escolher trecho a transcrever": "Abschnitt zum Transkribieren wählen",
+    "Ficheiro longo — o que queres transcrever?": "Lange Datei — was möchtest du transkribieren?",
+    "Modo de transcrição": "Transkriptionsmodus",
+    "Ficheiro completo — todo o áudio": "Ganze Datei — das gesamte Audio",
+    "Só um trecho — escolhe início e fim": "Nur ein Abschnitt — Anfang und Ende wählen",
+    "Início do trecho": "Anfang des Abschnitts",
+    "Fim do trecho": "Ende des Abschnitts",
+    "Primeiros 15 min": "Erste 15 Min.",
+    "Primeiros 30 min": "Erste 30 Min.",
+    "Primeira hora": "Erste Stunde",
+    "Em ficheiros muito grandes (500+ MB) o corte pode demorar 1–3 minutos — vês o progresso ao clicar em Transcrever.": "Bei sehr großen Dateien (500+ MB) kann das Schneiden 1–3 Minuten dauern — den Fortschritt siehst du nach Klick auf Transkribieren.",
+    "▶ Ouvir / ver trecho": "▶ Abschnitt anhören / ansehen",
+    "⏹ Parar": "⏹ Stopp",
+    "Trecho: ": "Abschnitt: ",
+    "Este ficheiro passa o limite de ": "Diese Datei überschreitet das Limit von ",
+    " MB para upload de vídeo. Podes escolher «Ficheiro completo» — extraímos só o áudio no browser (rápido) — ou «Só um trecho».": " MB für Video-Uploads. Du kannst «Ganze Datei» wählen — wir extrahieren nur das Audio im Browser (schnell) — oder «Nur ein Abschnitt».",
+    "Com um trecho escolhido, cortamos no teu dispositivo antes do envio.": "Mit einem gewählten Abschnitt schneiden wir ihn vor dem Hochladen auf deinem Gerät.",
+    "Ficheiro completo: extraímos o áudio no browser e enviamos só o som (mais rápido).": "Ganze Datei: Wir extrahieren das Audio im Browser und laden nur den Ton hoch (schneller).",
+    "a ler a duração…": "Dauer wird gelesen…",
+    "duração indisponível": "Dauer nicht verfügbar",
+    "Nenhum ficheiro selecionado.": "Keine Datei ausgewählt.",
+    "Ajusta o trecho ou escolhe «Ficheiro completo» (extraímos o áudio no browser).": "Passe den Abschnitt an oder wähle «Ganze Datei» (wir extrahieren das Audio im Browser).",
+    "Ajusta o início e fim do trecho.": "Passe Anfang und Ende des Abschnitts an.",
+    "A carregar ferramenta de corte (pode demorar em ficheiros grandes)": "Schneidewerkzeug wird geladen (kann bei großen Dateien dauern)",
+    "A descarregar motor FFmpeg…": "FFmpeg wird heruntergeladen…",
+    "A cortar no browser… ": "Schneiden im Browser… ",
+    "A preparar FFmpeg WASM…": "FFmpeg WASM wird vorbereitet…",
+    "A carregar motor de corte rápido": "Schnelles Schneidewerkzeug wird geladen",
+    "WebCodecs indisponível neste browser.": "WebCodecs ist in diesem Browser nicht verfügbar.",
+    "A analisar vídeo Meet/ecrã (ficheiros grandes demoram)": "Meet-/Bildschirmvideo wird analysiert (große Dateien dauern länger)",
+    "A abrir o vídeo para cortar": "Video wird zum Schneiden geöffnet",
+    "A extrair áudio do trecho (rápido)… ": "Audio des Abschnitts wird extrahiert (schnell)… ",
+    "A cortar vídeo do trecho (rápido)… ": "Video des Abschnitts wird geschnitten (schnell)… ",
+    "Trecho vazio.": "Leerer Abschnitt.",
+    "Áudio do trecho pronto (": "Audio des Abschnitts fertig (",
+    "Vídeo do trecho pronto (": "Video des Abschnitts fertig (",
+    "A montar o ficheiro para cortar (~": "Datei wird zum Schneiden geladen (~",
+    "A cortar o trecho com FFmpeg (~": "Abschnitt wird mit FFmpeg geschnitten (~",
+    " min de áudio)…": " Min. Audio)…",
+    "Trecho FFmpeg vazio.": "Leerer FFmpeg-Abschnitt.",
+    "Trecho pronto (": "Abschnitt fertig (",
+    "Pré-visualização do vídeo indisponível.": "Videovorschau nicht verfügbar.",
+    "O browser não consegue gravar áudio deste vídeo.": "Der Browser kann das Audio dieses Videos nicht aufnehmen.",
+    "Web Audio API indisponível neste browser.": "Web Audio API ist in diesem Browser nicht verfügbar.",
+    "A gravar áudio do trecho (~": "Audio des Abschnitts wird aufgenommen (~",
+    " min em tempo real — método lento)…": " Min. in Echtzeit — langsame Methode)…",
+    "Falha ao gravar áudio.": "Audioaufnahme fehlgeschlagen.",
+    "A gravar áudio do trecho… ": "Audio des Abschnitts wird aufgenommen… ",
+    "A fechar extração do trecho…": "Extraktion des Abschnitts wird abgeschlossen…",
+    "Não foi possível posicionar o vídeo no início do trecho (gravações Meet por vezes não permitem salto preciso).": "Das Video konnte nicht an den Anfang des Abschnitts springen (Meet-Aufnahmen erlauben manchmal kein genaues Springen).",
+    "O início do trecho está demasiado perto do fim do vídeo.": "Der Anfang des Abschnitts liegt zu nah am Ende des Videos.",
+    "Falha ao carregar o vídeo para gravar o áudio.": "Video konnte zum Aufnehmen des Audios nicht geladen werden.",
+    "Falha ao gravar áudio do trecho.": "Audio des Abschnitts konnte nicht aufgenommen werden.",
+    "O áudio do trecho ficou quase vazio (": "Das Audio des Abschnitts ist fast leer (",
+    " KB) — tipicamente silêncio (falha comum em gravações Meet). ": " KB) — meist Stille (häufiger Fehler bei Meet-Aufnahmen). ",
+    "Clica «Primeiros 15 min», espera a extração FFmpeg terminar, e tenta no Chrome/Edge.": "Klicke auf «Erste 15 Min.», warte, bis die FFmpeg-Extraktion fertig ist, und versuche es in Chrome/Edge.",
+    "O áudio extraído no browser parece silêncio (sem energia útil). ": "Das im Browser extrahierte Audio scheint Stille zu sein. ",
+    "Tenta «Só um trecho» (ex.: primeiros 15 min) ou outro browser (Chrome/Edge).": "Versuche «Nur ein Abschnitt» (z. B. erste 15 Min.) oder einen anderen Browser (Chrome/Edge).",
+    "A extrair áudio do trecho com FFmpeg…": "Audio des Abschnitts wird mit FFmpeg extrahiert…",
+    "FFmpeg falhou — a tentar corte rápido (WebAV)…": "FFmpeg fehlgeschlagen — schnelles Schneiden (WebAV) wird versucht…",
+    "A gravar só o áudio em tempo real (~": "Nur das Audio wird in Echtzeit aufgenommen (~",
+    " min). Não feches a página…": " Min.). Schließe die Seite nicht…",
+    "Não foi possível extrair o áudio deste trecho": "Das Audio dieses Abschnitts konnte nicht extrahiert werden",
+    ". Tenta um trecho ≤ 15 min ou comprime o vídeo antes.": ". Versuche einen Abschnitt ≤ 15 Min. oder komprimiere das Video vorher.",
+    "O trecho ainda fica com ~": "Der Abschnitt hat noch ~",
+    " MB (limite ": " MB (Limit ",
+    " MB). Escolhe um trecho mais curto.": " MB). Wähle einen kürzeren Abschnitt.",
+    "Corte WebAV falhou — a tentar FFmpeg…": "WebAV-Schnitt fehlgeschlagen — FFmpeg wird versucht…",
+    "A extrair só o áudio do trecho no browser…": "Nur das Audio des Abschnitts wird im Browser extrahiert…",
+    "A cortar o trecho no browser…": "Abschnitt wird im Browser geschnitten…",
+    "Não foi possível cortar este trecho no browser": "Dieser Abschnitt konnte im Browser nicht geschnitten werden",
+    ". Tenta Chrome/Edge, um trecho mais curto (estimativa ~": ". Versuche Chrome/Edge, einen kürzeren Abschnitt (geschätzt ~",
+    " MB), ou comprime o vídeo antes de enviar.": " MB) oder komprimiere das Video vor dem Hochladen.",
+    "A ler a duração do vídeo…": "Videodauer wird gelesen…",
+    "A extrair o áudio no browser (mais rápido que enviar o vídeo inteiro)…": "Audio wird im Browser extrahiert (schneller als das ganze Video hochzuladen)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio.": "Die Videodauer konnte zum Extrahieren des Audios nicht gelesen werden.",
+    "Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…": "Audioextraktion fehlgeschlagen — Originalvideo wird hochgeladen (langsamer, aber zuverlässig)…",
+    "Não foi possível ler a duração do vídeo para extrair o áudio completo.": "Die Videodauer konnte zum Extrahieren des gesamten Audios nicht gelesen werden.",
+    "A extrair o áudio no browser (mais rápido que enviar ": "Audio wird im Browser extrahiert (schneller als ",
+    " MB de vídeo)…": " MB Video hochzuladen)…",
+    "A extrair o áudio do ficheiro completo no browser…": "Audio der ganzen Datei wird im Browser extrahiert…",
+    "Não foi possível extrair o áudio completo. Tenta «Só um trecho» (ex.: primeiros 15 min).": "Das gesamte Audio konnte nicht extrahiert werden. Versuche «Nur ein Abschnitt» (z. B. erste 15 Min.).",
+    "Trecho inválido — ajusta início e fim.": "Ungültiger Abschnitt — Anfang und Ende anpassen.",
+    "Não foi possível cortar no browser. Escolhe um trecho mais curto (ex.: primeiros 15 min) ou comprime o vídeo antes de enviar — não enviamos o ficheiro completo.": "Schneiden im Browser nicht möglich. Wähle einen kürzeren Abschnitt (z. B. erste 15 Min.) oder komprimiere das Video vor dem Hochladen — wir laden nicht die ganze Datei hoch.",
+    "Corte local falhou — a enviar ficheiro (": "Lokaler Schnitt fehlgeschlagen — Datei wird hochgeladen (",
+    " MB). O servidor usa só o trecho.": " MB). Der Server verwendet nur den Abschnitt."
+   }
+  };
+  var LANG = (document.documentElement.lang || "pt").slice(0, 2).toLowerCase();
+  function L(pt) {
+    return (TR[LANG] && TR[LANG][pt]) || pt;
+  }
+
   var DURATION_THRESHOLD_SEC = 300;
   var SIZE_THRESHOLD_MB = 50;
   /** Cortar localmente se o ficheiro for grande e o trecho for claramente mais curto. */
@@ -76,8 +436,8 @@
       var mode = panel.querySelector(".oe-trim-mode");
       var needsRemount =
         !mode ||
-        !/Ficheiro completo/i.test(mode.textContent || "") ||
-        !/Só um trecho/i.test(mode.textContent || "") ||
+        (mode.textContent || "").indexOf(L("Ficheiro completo — todo o áudio")) < 0 ||
+        (mode.textContent || "").indexOf(L("Só um trecho — escolhe início e fim")) < 0 ||
         !panel.querySelector("#oeTrimForceNote");
       if (needsRemount) {
         restorePreviewAfterDrop(panel);
@@ -93,19 +453,19 @@
     panel = document.createElement("section");
     panel.id = "oeTrimPanel";
     panel.className = "oe-trim-panel hidden";
-    panel.setAttribute("aria-label", "Escolher trecho a transcrever");
+    panel.setAttribute("aria-label", L("Escolher trecho a transcrever"));
     panel.innerHTML =
       '<div class="oe-trim-panel__head">' +
-      '<h2 class="oe-trim-panel__title">Ficheiro longo — o que queres transcrever?</h2>' +
+      '<h2 class="oe-trim-panel__title">' + L("Ficheiro longo — o que queres transcrever?") + '</h2>' +
       '<p class="oe-trim-panel__meta" id="oeTrimMeta"></p>' +
       "</div>" +
-      '<div class="oe-trim-mode" role="radiogroup" aria-label="Modo de transcrição">' +
+      '<div class="oe-trim-mode" role="radiogroup" aria-label="' + L("Modo de transcrição") + '">' +
       '<label class="oe-trim-mode__opt" for="oeTrimModeFull">' +
       '<input id="oeTrimModeFull" type="radio" name="oeTrimMode" value="full" checked>' +
-      " Ficheiro completo — todo o áudio</label>" +
+      " " + L("Ficheiro completo — todo o áudio") + "</label>" +
       '<label class="oe-trim-mode__opt" for="oeTrimModeSegment">' +
       '<input id="oeTrimModeSegment" type="radio" name="oeTrimMode" value="segment">' +
-      " Só um trecho — escolhe início e fim</label>" +
+      " " + L("Só um trecho — escolhe início e fim") + "</label>" +
       "</div>" +
       '<p class="oe-trim-panel__note" id="oeTrimForceNote"></p>' +
       '<div class="oe-trim-segment hidden" id="oeTrimSegment">' +
@@ -117,18 +477,18 @@
       '<div class="oe-trim-timeline__labels"><span id="oeTrimStartLabel">00:00</span><span id="oeTrimEndLabel">00:00</span></div>' +
       '<div class="oe-trim-timeline__track">' +
       '<div class="oe-trim-timeline__fill" id="oeTrimFill"></div>' +
-      '<input type="range" id="oeTrimStart" class="oe-trim-timeline__range oe-trim-timeline__range--start" min="0" max="1000" value="0" step="1" aria-label="Início do trecho">' +
-      '<input type="range" id="oeTrimEnd" class="oe-trim-timeline__range oe-trim-timeline__range--end" min="0" max="1000" value="1000" step="1" aria-label="Fim do trecho">' +
+      '<input type="range" id="oeTrimStart" class="oe-trim-timeline__range oe-trim-timeline__range--start" min="0" max="1000" value="0" step="1" aria-label="' + L("Início do trecho") + '">' +
+      '<input type="range" id="oeTrimEnd" class="oe-trim-timeline__range oe-trim-timeline__range--end" min="0" max="1000" value="1000" step="1" aria-label="' + L("Fim do trecho") + '">' +
       "</div>" +
       "</div>" +
       '<div class="oe-trim-presets">' +
-      '<button type="button" class="oe-trim-preset" data-sec="900">Primeiros 15 min</button>' +
-      '<button type="button" class="oe-trim-preset" data-sec="1800">Primeiros 30 min</button>' +
-      '<button type="button" class="oe-trim-preset" data-sec="3600">Primeira hora</button>' +
+      '<button type="button" class="oe-trim-preset" data-sec="900">' + L("Primeiros 15 min") + '</button>' +
+      '<button type="button" class="oe-trim-preset" data-sec="1800">' + L("Primeiros 30 min") + '</button>' +
+      '<button type="button" class="oe-trim-preset" data-sec="3600">' + L("Primeira hora") + '</button>' +
       "</div>" +
       '<p class="oe-trim-summary" id="oeTrimSummary"></p>' +
-      '<p class="oe-trim-panel__note">Em ficheiros muito grandes (500+ MB) o corte pode demorar 1–3 minutos — vês o progresso ao clicar em Transcrever.</p>' +
-      '<button type="button" class="oe-trim-play" id="oeTrimPlay">▶ Ouvir / ver trecho</button>' +
+      '<p class="oe-trim-panel__note">' + L("Em ficheiros muito grandes (500+ MB) o corte pode demorar 1–3 minutos — vês o progresso ao clicar em Transcrever.") + '</p>' +
+      '<button type="button" class="oe-trim-play" id="oeTrimPlay">' + L("▶ Ouvir / ver trecho") + '</button>' +
       "</div>";
     // Ordem: drop zone → vídeo (topo) → painel de opções (por baixo)
     restorePreviewAfterDrop(null);
@@ -191,7 +551,7 @@
     if (summary) {
       var len = Math.max(0, state.endSec - state.startSec);
       summary.textContent =
-        "Trecho: " +
+        L("Trecho: ") +
         formatTime(state.startSec) +
         " → " +
         formatTime(state.endSec) +
@@ -267,15 +627,15 @@
     note.classList.remove("hidden");
     if (isOverUploadLimit(state.file)) {
       note.textContent =
-        "Este ficheiro passa o limite de " +
+        L("Este ficheiro passa o limite de ") +
         state.maxFileMb +
-        " MB para upload de vídeo. Podes escolher «Ficheiro completo» — extraímos só o áudio no browser (rápido) — ou «Só um trecho».";
+        L(" MB para upload de vídeo. Podes escolher «Ficheiro completo» — extraímos só o áudio no browser (rápido) — ou «Só um trecho».");
     } else if (state.mode === "segment") {
       note.textContent =
-        "Com um trecho escolhido, cortamos no teu dispositivo antes do envio.";
+        L("Com um trecho escolhido, cortamos no teu dispositivo antes do envio.");
     } else {
       note.textContent =
-        "Ficheiro completo: extraímos o áudio no browser e enviamos só o som (mais rápido).";
+        L("Ficheiro completo: extraímos o áudio no browser e enviamos só o som (mais rápido).");
     }
   }
 
@@ -320,8 +680,8 @@
     if (!meta || !state.file) return;
     var durLabel;
     if (state.duration > 0) durLabel = formatDuration(state.duration);
-    else if (state.durationPending) durLabel = "a ler a duração…";
-    else durLabel = "duração indisponível";
+    else if (state.durationPending) durLabel = L("a ler a duração…");
+    else durLabel = L("duração indisponível");
     meta.textContent =
       state.file.name +
       " · " +
@@ -462,12 +822,12 @@
   }
 
   function uploadBlockReason(file) {
-    if (!file) return "Nenhum ficheiro selecionado.";
+    if (!file) return L("Nenhum ficheiro selecionado.");
     if (!canUploadFile(file)) {
       if (isOverUploadLimit(file)) {
-        return "Ajusta o trecho ou escolhe «Ficheiro completo» (extraímos o áudio no browser).";
+        return L("Ajusta o trecho ou escolhe «Ficheiro completo» (extraímos o áudio no browser).");
       }
-      return "Ajusta o início e fim do trecho.";
+      return L("Ajusta o início e fim do trecho.");
     }
     return "";
   }
@@ -476,8 +836,8 @@
   var ffmpegLoadPromise = null;
   var previewTimeListener = null;
 
-  var PREVIEW_LABEL_PLAY = "▶ Ouvir / ver trecho";
-  var PREVIEW_LABEL_STOP = "⏹ Parar";
+  var PREVIEW_LABEL_PLAY = L("▶ Ouvir / ver trecho");
+  var PREVIEW_LABEL_STOP = L("⏹ Parar");
 
   function stopSegmentPreview() {
     var media = getMediaEl();
@@ -566,12 +926,12 @@
       onProgress = onProgress || function () {};
       var stopHb = startProgressHeartbeat(
         onProgress,
-        "A carregar ferramenta de corte (pode demorar em ficheiros grandes)"
+        L("A carregar ferramenta de corte (pode demorar em ficheiros grandes)")
       );
       try {
         // Pacote FFmpeg na mesma origem — Workers cross-origin (jsDelivr) são bloqueados pelo browser
         var ffmpegMod = await import("/js/ffmpeg/index.js");
-        onProgress("A descarregar motor FFmpeg…");
+        onProgress(L("A descarregar motor FFmpeg…"));
         var utilMod = await import(
           "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js"
         );
@@ -581,10 +941,10 @@
         var ffmpeg = new FFmpeg();
         ffmpeg.on("progress", function (ev) {
           var pct = ev && ev.progress != null ? Math.round(ev.progress * 100) : 0;
-          onProgress("A cortar no browser… " + pct + "%");
+          onProgress(L("A cortar no browser… ") + pct + "%");
         });
         var coreBase = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
-        onProgress("A preparar FFmpeg WASM…");
+        onProgress(L("A preparar FFmpeg WASM…"));
         await ffmpeg.load({
           coreURL: await toBlobURL(coreBase + "/ffmpeg-core.js", "text/javascript"),
           wasmURL: await toBlobURL(coreBase + "/ffmpeg-core.wasm", "application/wasm"),
@@ -708,7 +1068,7 @@
     onProgress = onProgress || function () {};
     opts = opts || {};
     var audioOnly = !!opts.audioOnly;
-    var stopLoadHb = startProgressHeartbeat(onProgress, "A carregar motor de corte rápido");
+    var stopLoadHb = startProgressHeartbeat(onProgress, L("A carregar motor de corte rápido"));
     var mod;
     try {
       mod = await loadAvCliper();
@@ -721,7 +1081,7 @@
     var fixFMP4Duration = mod.fixFMP4Duration;
     if (Combinator && Combinator.isSupported) {
       var supported = await Combinator.isSupported();
-      if (!supported) throw new Error("WebCodecs indisponível neste browser.");
+      if (!supported) throw new Error(L("WebCodecs indisponível neste browser."));
     }
 
     var durationUs = Math.round(Math.max(0.5, endSec - startSec) * 1e6);
@@ -733,7 +1093,7 @@
       if (typeof fixFMP4Duration === "function") {
         var stopFixHb = startProgressHeartbeat(
           onProgress,
-          "A analisar vídeo Meet/ecrã (ficheiros grandes demoram)"
+          L("A analisar vídeo Meet/ecrã (ficheiros grandes demoram)")
         );
         try {
           stream = await fixFMP4Duration(stream);
@@ -745,7 +1105,7 @@
         }
       }
       var clipOpts = audioOnly ? { audio: true } : undefined;
-      var stopReadyHb = startProgressHeartbeat(onProgress, "A abrir o vídeo para cortar");
+      var stopReadyHb = startProgressHeartbeat(onProgress, L("A abrir o vídeo para cortar"));
       try {
         var clip = new MP4Clip(stream, clipOpts);
         await clip.ready;
@@ -780,8 +1140,8 @@
     }
 
     var progressLabel = audioOnly
-      ? "A extrair áudio do trecho (rápido)… "
-      : "A cortar vídeo do trecho (rápido)… ";
+      ? L("A extrair áudio do trecho (rápido)… ")
+      : L("A cortar vídeo do trecho (rápido)… ");
     onProgress(progressLabel + "0%");
     var sprite = new OffscreenSprite(exportClip);
     var meta = exportClip.meta || {};
@@ -802,11 +1162,10 @@
       await com.addSprite(sprite, { main: true });
       var outMime = "video/mp4";
       var outBlob = await readReadableStreamToBlob(com.output({ maxTime: clipDuration }), outMime);
-      if (!outBlob.size) throw new Error("Trecho vazio.");
+      if (!outBlob.size) throw new Error(L("Trecho vazio."));
       if (audioOnly) await assertUsefulAudioBlob(outBlob, Math.max(0.5, endSec - startSec));
       onProgress(
-        (audioOnly ? "Áudio" : "Vídeo") +
-          " do trecho pronto (" +
+        (audioOnly ? L("Áudio do trecho pronto (") : L("Vídeo do trecho pronto (")) +
           formatBlobMbLabel(outBlob.size) +
           ")."
       );
@@ -842,7 +1201,7 @@
     var inputPath = mountDir + "/" + safeName;
     var stopMountHb = startProgressHeartbeat(
       onProgress,
-      "A montar o ficheiro para cortar (~" + Math.round(fileSizeMb(file)) + " MB)"
+      L("A montar o ficheiro para cortar (~") + Math.round(fileSizeMb(file)) + " MB)"
     );
     // Mensagem genérica — o tamanho real vai no heartbeat via onProgress nas fases seguintes
     try {
@@ -857,9 +1216,9 @@
       stopMountHb();
     }
     onProgress(
-      "A cortar o trecho com FFmpeg (~" +
+      L("A cortar o trecho com FFmpeg (~") +
         Math.max(1, Math.ceil(dur / 60)) +
-        " min de áudio)…"
+        L(" min de áudio)…")
     );
     try {
       var args;
@@ -928,9 +1287,9 @@
       var data = await ffmpeg.readFile(outName);
       var mime = opts.audioOnly ? "audio/mp4" : file.type || "video/mp4";
       var blob = new Blob([data.buffer], { type: mime });
-      if (!blob.size) throw new Error("Trecho FFmpeg vazio.");
+      if (!blob.size) throw new Error(L("Trecho FFmpeg vazio."));
       if (opts.audioOnly) await assertUsefulAudioBlob(blob, dur);
-      onProgress("Trecho pronto (" + formatBlobMbLabel(blob.size) + ").");
+      onProgress(L("Trecho pronto (") + formatBlobMbLabel(blob.size) + ").");
       var base = (file.name || "media").replace(/\.[^.]+$/, "");
       return new File([blob], base + "_trecho." + (opts.audioOnly ? "m4a" : ext), { type: mime });
     } finally {
@@ -951,20 +1310,20 @@
   function extractAudioSegmentViaMedia(startSec, endSec, onProgress) {
     onProgress = onProgress || function () {};
     var srcUrl = state.objectUrl;
-    if (!srcUrl) return Promise.reject(new Error("Pré-visualização do vídeo indisponível."));
+    if (!srcUrl) return Promise.reject(new Error(L("Pré-visualização do vídeo indisponível.")));
     var mime = pickRecorderMime();
     if (!mime) {
-      return Promise.reject(new Error("O browser não consegue gravar áudio deste vídeo."));
+      return Promise.reject(new Error(L("O browser não consegue gravar áudio deste vídeo.")));
     }
     var AC = global.AudioContext || global.webkitAudioContext;
     if (!AC) {
-      return Promise.reject(new Error("Web Audio API indisponível neste browser."));
+      return Promise.reject(new Error(L("Web Audio API indisponível neste browser.")));
     }
     var segmentSec = Math.max(0.5, endSec - startSec);
     onProgress(
-      "A gravar áudio do trecho (~" +
+      L("A gravar áudio do trecho (~") +
         Math.max(1, Math.ceil(segmentSec / 60)) +
-        " min em tempo real — método lento)…"
+        L(" min em tempo real — método lento)…")
     );
 
     return new Promise(function (resolve, reject) {
@@ -998,7 +1357,7 @@
         if (settled) return;
         settled = true;
         cleanup();
-        reject(err instanceof Error ? err : new Error(String(err || "Falha ao gravar áudio.")));
+        reject(err instanceof Error ? err : new Error(String(err || L("Falha ao gravar áudio."))));
       }
 
       function succeed(file) {
@@ -1068,7 +1427,7 @@
         tickTimer = setInterval(function () {
           var elapsed = (Date.now() - startedAt) / 1000;
           var pct = Math.min(99, Math.round((elapsed / segmentSec) * 100));
-          onProgress("A gravar áudio do trecho… " + pct + "%");
+          onProgress(L("A gravar áudio do trecho… ") + pct + "%");
         }, 400);
 
         boundTimeUpdate = function () {
@@ -1089,7 +1448,7 @@
             return;
           }
           if (elapsed > maxWaitSec) {
-            onProgress("A fechar extração do trecho…");
+            onProgress(L("A fechar extração do trecho…"));
             finishRecording();
           }
         }, 250);
@@ -1107,13 +1466,13 @@
         if (!isFinite(pos) || Math.abs(pos - seekTo) > 2.5) {
           fail(
             new Error(
-              "Não foi possível posicionar o vídeo no início do trecho (gravações Meet por vezes não permitem salto preciso)."
+              L("Não foi possível posicionar o vídeo no início do trecho (gravações Meet por vezes não permitem salto preciso).")
             )
           );
           return;
         }
         if (pos >= endSec - 0.2) {
-          fail(new Error("O início do trecho está demasiado perto do fim do vídeo."));
+          fail(new Error(L("O início do trecho está demasiado perto do fim do vídeo.")));
           return;
         }
         startRecording();
@@ -1122,7 +1481,7 @@
       var seekTo = Math.max(0, startSec);
 
       media.addEventListener("error", function () {
-        fail(new Error("Falha ao carregar o vídeo para gravar o áudio."));
+        fail(new Error(L("Falha ao carregar o vídeo para gravar o áudio.")));
       });
 
       media.addEventListener(
@@ -1148,13 +1507,13 @@
             if (ev.data && ev.data.size) chunks.push(ev.data);
           };
           recorder.onerror = function () {
-            fail(new Error("Falha ao gravar áudio do trecho."));
+            fail(new Error(L("Falha ao gravar áudio do trecho.")));
           };
           recorder.onstop = function () {
             var blob = new Blob(chunks, { type: mime });
             Promise.resolve(assertUsefulAudioBlob(blob, segmentSec))
               .then(function () {
-                onProgress("Áudio do trecho pronto (" + formatBlobMbLabel(blob.size) + ").");
+                onProgress(L("Áudio do trecho pronto (") + formatBlobMbLabel(blob.size) + ").");
                 var base = (state.file.name || "media").replace(/\.[^.]+$/, "");
                 succeed(new File([blob], base + "_trecho." + mimeToAudioExt(mime), { type: mime }));
               })
@@ -1219,10 +1578,10 @@
     var need = minUsefulAudioBytes(segmentSec);
     if (size < need) {
       throw new Error(
-        "O áudio do trecho ficou quase vazio (" +
+        L("O áudio do trecho ficou quase vazio (") +
           Math.max(1, Math.round(size / 1024)) +
-          " KB) — tipicamente silêncio (falha comum em gravações Meet). " +
-          "Clica «Primeiros 15 min», espera a extração FFmpeg terminar, e tenta no Chrome/Edge."
+          L(" KB) — tipicamente silêncio (falha comum em gravações Meet). ") +
+          L("Clica «Primeiros 15 min», espera a extração FFmpeg terminar, e tenta no Chrome/Edge.")
       );
     }
     return assertAudioHasEnergy(blob);
@@ -1267,8 +1626,8 @@
       // Silêncio quase total: Whisper inventa slogans PT («A CIDADE NO BRASIL», etc.)
       if (e.peak < 0.008 && e.rms < 0.0015) {
         throw new Error(
-          "O áudio extraído no browser parece silêncio (sem energia útil). " +
-            "Tenta «Só um trecho» (ex.: primeiros 15 min) ou outro browser (Chrome/Edge)."
+          L("O áudio extraído no browser parece silêncio (sem energia útil). ") +
+            L("Tenta «Só um trecho» (ex.: primeiros 15 min) ou outro browser (Chrome/Edge).")
         );
       }
     } catch (err) {
@@ -1306,7 +1665,7 @@
       if (wantAudio) {
         // Meet/fMP4: FFmpeg AAC costuma ser mais fiável que WebAV para só-áudio
         try {
-          onProgress("A extrair áudio do trecho com FFmpeg…");
+          onProgress(L("A extrair áudio do trecho com FFmpeg…"));
           var ffAudio = await extractSegmentViaFfmpegMount(file, startSec, endSec, onProgress, {
             audioOnly: true,
           });
@@ -1315,7 +1674,7 @@
         } catch (err) {
           lastErr = err;
           console.warn("OuviescreviMediaTrim: FFmpeg áudio falhou", err);
-          onProgress("FFmpeg falhou — a tentar corte rápido (WebAV)…");
+          onProgress(L("FFmpeg falhou — a tentar corte rápido (WebAV)…"));
         }
         try {
           var webAvAudio = await extractSegmentViaWebAV(file, startSec, endSec, onProgress, {
@@ -1329,17 +1688,17 @@
         }
         if (segmentSec <= MEDIA_RECORDER_MAX_SEC) {
           onProgress(
-            "A gravar só o áudio em tempo real (~" +
+            L("A gravar só o áudio em tempo real (~") +
               Math.max(1, Math.ceil(segmentSec / 60)) +
-              " min). Não feches a página…"
+              L(" min). Não feches a página…")
           );
           return extractAudioSegmentViaMedia(startSec, endSec, onProgress);
         }
         var detailAudio = lastErr && lastErr.message ? ": " + lastErr.message : "";
         throw new Error(
-          "Não foi possível extrair o áudio deste trecho" +
+          L("Não foi possível extrair o áudio deste trecho") +
             detailAudio +
-            ". Tenta um trecho ≤ 15 min ou comprime o vídeo antes."
+            L(". Tenta um trecho ≤ 15 min ou comprime o vídeo antes.")
         );
       }
 
@@ -1350,18 +1709,18 @@
         });
         if (videoSeg.size > maxUploadBytes()) {
           throw new Error(
-            "O trecho ainda fica com ~" +
+            L("O trecho ainda fica com ~") +
               Math.round(videoSeg.size / (1024 * 1024)) +
-              " MB (limite " +
+              L(" MB (limite ") +
               state.maxFileMb +
-              " MB). Escolhe um trecho mais curto."
+              L(" MB). Escolhe um trecho mais curto.")
           );
         }
         return videoSeg;
       } catch (err) {
         lastErr = err;
         console.warn("OuviescreviMediaTrim: WebAV vídeo falhou", err);
-        onProgress("Corte WebAV falhou — a tentar FFmpeg…");
+        onProgress(L("Corte WebAV falhou — a tentar FFmpeg…"));
       }
       try {
         return await extractSegmentViaFfmpegMount(file, startSec, endSec, onProgress, {
@@ -1382,8 +1741,8 @@
         var outName = wantAudio ? "trecho.wav" : "trecho." + ext;
         onProgress(
           wantAudio
-            ? "A extrair só o áudio do trecho no browser…"
-            : "A cortar o trecho no browser…"
+            ? L("A extrair só o áudio do trecho no browser…")
+            : L("A cortar o trecho no browser…")
         );
         await ffmpeg.writeFile(inName, await fetchFile(file));
         var args;
@@ -1446,9 +1805,9 @@
 
     if (wantAudio && segmentSec <= MEDIA_RECORDER_MAX_SEC) {
       onProgress(
-        "A gravar só o áudio em tempo real (~" +
+        L("A gravar só o áudio em tempo real (~") +
           Math.max(1, Math.ceil(segmentSec / 60)) +
-          " min). Não feches a página…"
+          L(" min). Não feches a página…")
       );
       return extractAudioSegmentViaMedia(startSec, endSec, onProgress);
     }
@@ -1456,11 +1815,11 @@
     var estMb = Math.round(estimateSegmentBytes(file, startSec, endSec) / (1024 * 1024));
     var detail = lastErr && lastErr.message ? ": " + lastErr.message : "";
     throw new Error(
-      "Não foi possível cortar este trecho no browser" +
+      L("Não foi possível cortar este trecho no browser") +
         detail +
-        ". Tenta Chrome/Edge, um trecho mais curto (estimativa ~" +
+        L(". Tenta Chrome/Edge, um trecho mais curto (estimativa ~") +
         estMb +
-        " MB), ou comprime o vídeo antes de enviar."
+        L(" MB), ou comprime o vídeo antes de enviar.")
     );
   }
 
@@ -1510,7 +1869,7 @@
   function ensureDuration(onProgress) {
     if (state.duration > 0) return Promise.resolve(state.duration);
     if (state.durationPromise) {
-      if (onProgress) onProgress("A ler a duração do vídeo…");
+      if (onProgress) onProgress(L("A ler a duração do vídeo…"));
       return state.durationPromise;
     }
     return Promise.resolve(0);
@@ -1525,14 +1884,14 @@
     if (!state.visible || !isSameFile(state.file, file)) {
       // Painel não visível: mesmo assim extrair áudio em vídeos grandes (transcrição).
       if (shouldExtractFullAudioForTranscribe(file, opts)) {
-        onProgress("A extrair o áudio no browser (mais rápido que enviar o vídeo inteiro)…");
+        onProgress(L("A extrair o áudio no browser (mais rápido que enviar o vídeo inteiro)…"));
         var durHint = state.duration > 0 && isSameFile(state.file, file) ? state.duration : 0;
         if (!(durHint > 0)) {
           // Sem duração no state — trimClientSide precisa de start/end; ler metadata
           durHint = await probeFileDuration(file);
         }
         if (!(durHint > 0)) {
-          throw new Error("Não foi possível ler a duração do vídeo para extrair o áudio.");
+          throw new Error(L("Não foi possível ler a duração do vídeo para extrair o áudio."));
         }
         try {
           var extracted = await trimClientSide(file, 0, durHint, onProgress, { audioOnly: true });
@@ -1542,7 +1901,7 @@
           if (!isOverUploadLimit(file)) {
             console.warn("OuviescreviMediaTrim: extract completo falhou — fallback vídeo", err);
             onProgress(
-              "Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…"
+              L("Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…")
             );
             return { file: file, trimmed: false, extractFallback: true };
           }
@@ -1557,14 +1916,14 @@
         return { file: file, trimmed: false };
       }
       if (!state.duration || state.duration < 1) {
-        throw new Error("Não foi possível ler a duração do vídeo para extrair o áudio completo.");
+        throw new Error(L("Não foi possível ler a duração do vídeo para extrair o áudio completo."));
       }
       onProgress(
         opts.audioOnly
-          ? "A extrair o áudio no browser (mais rápido que enviar " +
+          ? L("A extrair o áudio no browser (mais rápido que enviar ") +
             Math.round(fileSizeMb(file)) +
-            " MB de vídeo)…"
-          : "A extrair o áudio do ficheiro completo no browser…"
+            L(" MB de vídeo)…")
+          : L("A extrair o áudio do ficheiro completo no browser…")
       );
       try {
         var fullAudio = await trimClientSide(file, 0, state.duration, onProgress, {
@@ -1575,18 +1934,18 @@
         if (opts.audioOnly && !isOverUploadLimit(file)) {
           console.warn("OuviescreviMediaTrim: extract completo falhou — fallback vídeo", err);
           onProgress(
-            "Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…"
+            L("Extração de áudio falhou — a enviar o vídeo original (mais lento, mas fiável)…")
           );
           return { file: file, trimmed: false, extractFallback: true };
         }
         throw new Error(
           (err && err.message) ||
-            "Não foi possível extrair o áudio completo. Tenta «Só um trecho» (ex.: primeiros 15 min)."
+            L("Não foi possível extrair o áudio completo. Tenta «Só um trecho» (ex.: primeiros 15 min).")
         );
       }
     }
     if (!sel.isValid) {
-      throw new Error("Trecho inválido — ajusta início e fim.");
+      throw new Error(L("Trecho inválido — ajusta início e fim."));
     }
     if (shouldTrimClientSide(file, sel)) {
       try {
@@ -1604,13 +1963,13 @@
         ) {
           throw new Error(
             (err && err.message) ||
-              "Não foi possível cortar no browser. Escolhe um trecho mais curto (ex.: primeiros 15 min) ou comprime o vídeo antes de enviar — não enviamos o ficheiro completo."
+              L("Não foi possível cortar no browser. Escolhe um trecho mais curto (ex.: primeiros 15 min) ou comprime o vídeo antes de enviar — não enviamos o ficheiro completo.")
           );
         }
         onProgress(
-          "Corte local falhou — a enviar ficheiro (" +
+          L("Corte local falhou — a enviar ficheiro (") +
             Math.round(fileSizeMb(file)) +
-            " MB). O servidor usa só o trecho."
+            L(" MB). O servidor usa só o trecho.")
         );
         return { file: file, trimmed: false, trimStart: sel.startSec, trimEnd: sel.endSec, fallbackServerTrim: true };
       }

@@ -80,6 +80,29 @@ def main() -> int:
                 if not page.is_file():
                     errors.append(f"Missing audience landing: {page.relative_to(ROOT)}")
 
+    # Páginas iniciais: as 5 línguas têm de ter histórico, trecho de ficheiro longo, upsell e feedback.
+    home_parts = ("history-ui.js", "media-trim-ui.js", "upsell-ui.js", "pricing-visibility.js", "share-ui.js",
+                  "feedback-pulse.js", 'id="oeAccountNav"', 'id="historyPanel"', 'id="uploadVideoPreview"')
+    for loc in REQUIRED_LOCALES:
+        home = FRONTEND / "index.html" if loc == "pt" else FRONTEND / loc / "index.html"
+        text = home.read_text(encoding="utf-8")
+        for part in home_parts:
+            if part not in text:
+                errors.append(f"Home page {home.relative_to(ROOT)} is missing {part}")
+        col = text.split("oe-home-workspace__col--output", 1)[-1].split('id="output"', 1)[0]
+        if 'id="loading"' not in col:
+            errors.append(f"Home page {home.relative_to(ROOT)}: #loading must be inside the right column")
+        # O resultado fica na coluna da direita (fora dela aparecia muito abaixo, sem se ver).
+        right = text.split("oe-home-workspace__col--output", 1)[-1].split('id="historyPanel"', 1)[0]
+        if 'id="output"' not in right:
+            errors.append(f"Home page {home.relative_to(ROOT)}: #output must be inside the right column")
+        # Gravação: a tradução automática trocou o nome da variável («y =>», «und =>») e nada era gravado.
+        if not re.search(r"ondataavailable\s*=\s*\(?(e|ev|evt|event)\)?\s*=>|ondataavailable\s*=\s*function", text):
+            errors.append(f"Home page {home.relative_to(ROOT)}: recorder ondataavailable handler looks broken")
+        # /transcribe responde só com job_id: ficheiro e gravação têm de esperar pelo resultado.
+        if max(text.count("awaitTranscribeResult("), text.count("await pollTranscribeJob(")) < 2:
+            errors.append(f"Home page {home.relative_to(ROOT)}: upload and recording must await the job result")
+
     # A página inicial de cada língua é anunciada ao Google como pasta ("/", "/en/"), não como index.html.
     for loc in REQUIRED_LOCALES:
         home = FRONTEND / "index.html" if loc == "pt" else FRONTEND / loc / "index.html"
