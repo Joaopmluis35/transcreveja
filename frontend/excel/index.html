@@ -38,11 +38,37 @@
     #grelha tr.primeiro td:nth-last-child(-n+2) { background: #ffe9a8; }
     #pontos { border: 1px solid var(--linha); border-right: 0; border-bottom: 0; }
     #pontos tbody th { font-weight: 400; text-align: left; padding: .45rem .7rem; }
+    #jogos details { border: 1px solid var(--linha); border-radius: .5rem; margin-bottom: .5rem; padding: 0 .75rem; max-width: 40rem; }
+    #jogos summary { padding: .7rem 0; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+    #jogos ol { list-style: none; margin: 0; padding: 0; }
+    #jogos li { border-top: 1px solid var(--linha); padding: .45rem 0; overflow-wrap: anywhere; }
+    #jogos small { display: block; color: #46566c; font-size: .9rem; }
+    #jogos button { font: inherit; min-height: 2.75rem; border: 0; padding: 0; background: none; color: #a3261b; text-decoration: underline; cursor: pointer; }
     .nota { color: #46566c; font-size: .95rem; max-width: 65ch; }
+    .rondas, .curto { display: none; }
+    @media screen and (max-width: 700px) {
+      main { padding: .75rem .5rem; }
+      header { padding: .9rem .75rem; }
+      h1 { font-size: 1.25rem; }
+      .largo { display: none; }
+      .curto { display: inline; }
+      .botoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+      .botoes a, .botoes button { padding-inline: .5rem; text-align: center; }
+      .rondas { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; font-size: 1.15rem; color: var(--escuro); }
+      .rondas button { width: 4rem; height: 2.75rem; border: 0; border-radius: .5rem; background: var(--escuro); color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+      .rondas button:disabled { opacity: .3; cursor: default; }
+      /* Uma ronda de cada vez, para o total e o lugar caberem no ecrã. */
+      #grelha [data-r]:not(.atual) { display: none; }
+      #grelha { width: 100%; table-layout: fixed; }
+      #grelha th:first-child { width: 29%; }
+      #grelha th:nth-last-child(-n+2) { width: 14%; font-size: .85rem; }
+      #grelha th, #grelha td { padding-inline: .2rem; }
+      #grelha input, #grelha select { width: 100%; padding: 0 .15rem; }
+    }
     @page { size: A4 landscape; margin: 10mm; }
     @media print {
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .botoes, .ecra { display: none; }
+      .botoes, .rondas, .ecra { display: none; }
       header, main { padding: .5rem 0; }
       header { padding-inline: .75rem; }
       .rolar { overflow: visible; border: 0; }
@@ -64,13 +90,25 @@
   <div class="botoes">
     <a href="/excel/Grelha_Poker_de_Dados.xlsx" download>Descarregar Excel</a>
     <a href="/excel/Grelha_Poker_de_Dados.pdf" download>Descarregar PDF</a>
-    <button type="button" id="limpar">Novo jogo</button>
   </div>
 
+  <div class="rondas">
+    <button type="button" id="anterior" aria-label="Ronda anterior">‹</button>
+    <strong id="qual" aria-live="polite"></strong>
+    <button type="button" id="seguinte" aria-label="Ronda seguinte">›</button>
+  </div>
   <div class="rolar" role="region" aria-label="Grelha de pontuação" tabindex="0">
     <table id="grelha"><thead><tr></tr></thead><tbody></tbody></table>
   </div>
-  <p class="nota ecra">No telemóvel, desliza a grelha para o lado para veres as 10 rondas e o total. O jogo fica guardado só neste aparelho.</p>
+  <p class="nota ecra"><span class="largo">Desliza a grelha para o lado para veres as 10 rondas e o total. </span>O jogo e o histórico ficam guardados só neste aparelho.</p>
+
+  <div class="botoes"><button type="button" id="terminar">Guardar jogo e começar outro</button></div>
+
+  <section class="ecra">
+    <h2>Histórico de jogos</h2>
+    <p class="nota" id="semJogos">Ainda não há jogos guardados.</p>
+    <div id="jogos"></div>
+  </section>
 
   <section class="pagina">
     <h2>Pontuação</h2>
@@ -89,34 +127,51 @@
     </table>
     <p class="nota">A grelha segue as combinações acordadas. O Grande Poker (5 dados iguais) vale 10 pontos. Não inclui uma categoria separada de «jogada perfeita» nem «sequência especial».</p>
   </section>
-  <p class="nota ecra"><a href="/">Ouviescrevi</a></p>
 </main>
 <script>
-  const JOGADORES = 8, RONDAS = 10, CHAVE = "poker-dados";
+  const JOGADORES = 8, RONDAS = 10, CHAVE = "poker-dados", HISTORICO = "poker-dados-historico";
   const numeros = (n) => Array.from({ length: n }, (_, i) => i + 1);
   const pontos = [...document.querySelectorAll("#pontos tbody tr")].map((tr) => [tr.cells[0].textContent, Number(tr.cells[1].textContent)]);
   const opcoes = '<option value=""></option>' + pontos.map(([nome], i) => `<option value="${i}">${nome}</option>`).join("");
 
   document.querySelector("#grelha thead tr").innerHTML =
-    ["Jogador", ...numeros(RONDAS).map((r) => `Ronda ${r}`), "Total", "Classificação"].map((t) => `<th scope="col">${t}</th>`).join("");
+    '<th scope="col">Jogador</th>' + numeros(RONDAS).map((r) => `<th scope="col" data-r="${r}">Ronda ${r}</th>`).join("") +
+    '<th scope="col">Total</th><th scope="col"><span class="largo">Classificação</span><span class="curto">Lugar</span></th>';
   const corpo = document.querySelector("#grelha tbody");
   corpo.innerHTML = numeros(JOGADORES).map((j) =>
     `<tr><th scope="row"><input placeholder="Jogador ${j}" aria-label="Nome do jogador ${j}" maxlength="30" autocomplete="off"></th>` +
-    numeros(RONDAS).map((r) => `<td><select aria-label="Jogador ${j}, ronda ${r}">${opcoes}</select></td>`).join("") +
+    numeros(RONDAS).map((r) => `<td data-r="${r}"><select aria-label="Jogador ${j}, ronda ${r}">${opcoes}</select></td>`).join("") +
     "<td></td><td></td></tr>").join("");
   const campos = [...corpo.querySelectorAll("input, select")];
 
+  // Igual ao RANK do Excel: empatados ficam no mesmo lugar e quem tem 0 pontos não é classificado (0).
+  const lugarDe = (total, totais) => (total ? 1 + totais.filter((t) => t > total).length : 0);
+  const pontosDe = (tr) => [...tr.querySelectorAll("select")].map((c) => (c.value === "" ? 0 : pontos[c.value][1]));
+  const emPontos = (n) => (n === 1 ? "1 ponto" : `${n} pontos`);
+  const somar = (lista) => lista.reduce((s, p) => s + p, 0);
+
   function calcular() {
     const linhas = [...corpo.rows];
-    const totais = linhas.map((tr) => [...tr.querySelectorAll("select")].reduce((s, c) => s + (c.value === "" ? 0 : pontos[c.value][1]), 0));
+    const totais = linhas.map((tr) => somar(pontosDe(tr)));
     linhas.forEach((tr, i) => {
-      // Igual ao RANK do Excel: empatados ficam no mesmo lugar e quem tem 0 pontos não é classificado.
-      const lugar = totais[i] ? 1 + totais.filter((t) => t > totais[i]).length : 0;
+      const lugar = lugarDe(totais[i], totais);
       tr.cells[RONDAS + 1].textContent = totais[i] || "";
       tr.cells[RONDAS + 2].textContent = lugar ? `${lugar}.º` : "";
       tr.classList.toggle("primeiro", lugar === 1);
     });
   }
+
+  let ronda = 1;
+  const anterior = document.getElementById("anterior"), seguinte = document.getElementById("seguinte");
+  function mostrarRonda(r) {
+    ronda = r;
+    document.querySelectorAll("#grelha [data-r]").forEach((c) => c.classList.toggle("atual", Number(c.dataset.r) === r));
+    document.getElementById("qual").textContent = `Ronda ${r} de ${RONDAS}`;
+    anterior.disabled = r === 1;
+    seguinte.disabled = r === RONDAS;
+  }
+  anterior.addEventListener("click", () => mostrarRonda(ronda - 1));
+  seguinte.addEventListener("click", () => mostrarRonda(ronda + 1));
 
   // O armazenamento pode estar bloqueado (modo privado): a grelha funciona na mesma, só não guarda.
   try {
@@ -124,15 +179,60 @@
     campos.forEach((c, i) => { c.value = guardado[i] || ""; });
   } catch (e) {}
   calcular();
+  // Ao reabrir, continua na última ronda com pontos.
+  mostrarRonda(Math.max(1, ...campos.filter((c) => c.tagName === "SELECT" && c.value).map((c) => Number(c.parentElement.dataset.r))));
 
   corpo.addEventListener("input", () => {
     calcular();
     try { localStorage.setItem(CHAVE, JSON.stringify(campos.map((c) => c.value))); } catch (e) {}
   });
-  document.getElementById("limpar").addEventListener("click", () => {
-    if (!confirm("Começar um jogo novo? Os pontos são apagados e os nomes ficam.")) return;
+
+  function lerHistorico() {
+    try { return JSON.parse(localStorage.getItem(HISTORICO)) || []; } catch (e) { return []; }
+  }
+  function gravarHistorico(jogos) {
+    try { localStorage.setItem(HISTORICO, JSON.stringify(jogos)); return true; } catch (e) { return false; }
+  }
+  function criar(etiqueta, texto, ...filhos) {
+    const el = document.createElement(etiqueta);
+    el.append(texto, ...filhos);
+    return el;
+  }
+  function mostrarHistorico() {
+    const jogos = lerHistorico();
+    document.getElementById("semJogos").hidden = jogos.length > 0;
+    document.getElementById("jogos").replaceChildren(...jogos.map((jogo) => {
+      const totais = jogo.jogadores.map((j) => somar(j.pontos));
+      const lista = jogo.jogadores.map((j, i) => ({ ...j, total: totais[i], lugar: lugarDe(totais[i], totais) })).sort((a, b) => b.total - a.total);
+      const data = new Date(jogo.data).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" });
+      const vencedores = lista.filter((j) => j.lugar === 1).map((j) => j.nome).join(" e ");
+      const apagar = criar("button", "Apagar este jogo");
+      apagar.type = "button";
+      apagar.addEventListener("click", () => {
+        if (!confirm(`Apagar do histórico o jogo de ${data}?`)) return;
+        gravarHistorico(lerHistorico().filter((j) => j.data !== jogo.data));
+        mostrarHistorico();
+      });
+      return criar("details", criar("summary", `${data}: 1.º ${vencedores}, ${emPontos(lista[0].total)}`),
+        criar("ol", "", ...lista.map((j) => criar("li", `${j.lugar ? j.lugar + ".º " : ""}${j.nome}: ${emPontos(j.total)}`,
+          criar("small", "Por ronda: " + j.pontos.map((p) => p || "–").join(" · "))))), apagar);
+    }));
+  }
+  mostrarHistorico();
+
+  document.getElementById("terminar").addEventListener("click", () => {
+    const linhas = [...corpo.rows].map((tr) => ({ nome: tr.querySelector("input").value.trim(), pontos: pontosDe(tr) }));
+    const jogadas = Math.max(...linhas.map((j) => j.pontos.reduce((u, p, i) => (p ? i + 1 : u), 0)));
+    if (!jogadas) return alert("Ainda não há pontos para guardar.");
+    if (!confirm("Guardar este jogo no histórico e começar outro? Os nomes ficam.")) return;
+    const jogadores = linhas.map((j, i) => ({ nome: j.nome || `Jogador ${i + 1}`, pontos: j.pontos.slice(0, jogadas) }))
+      .filter((j, i) => linhas[i].nome || somar(j.pontos));
+    if (!gravarHistorico([{ data: new Date().toISOString(), jogadores }, ...lerHistorico()]) &&
+        !confirm("Este browser não deixou guardar o jogo. Começar outro na mesma? Os pontos perdem-se.")) return;
     campos.forEach((c) => { if (c.tagName === "SELECT") c.value = ""; });
     corpo.dispatchEvent(new Event("input"));
+    mostrarRonda(1);
+    mostrarHistorico();
   });
 </script>
 </body>

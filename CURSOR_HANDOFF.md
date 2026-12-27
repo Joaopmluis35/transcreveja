@@ -478,10 +478,11 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   - Fica por fazer: avisos vindos do servidor (ex.: nas legendas) continuam em português em todas as línguas.
 
 - **Página `/excel` (27/12, Claude)**: grelha de pontuação de poker de dados, para abrir pelo link (`noindex`, fora do sitemap e dos
-  menus). `frontend/excel/index.html` é independente (sem cabeçalho, cookies nem CSS do site); os pontos são lidos da tabela
+  menus). `frontend/excel/index.html` é independente (sem cabeçalho, cookies, CSS nem link do site, a pedido do dono); os pontos são lidos da tabela
   «Pontuação» da própria página e o jogo fica no `localStorage` (`poker-dados`). Descarrega o `.xlsx` e um PDF feito a partir da
   impressão da página (se a página mudar, voltar a gerá-lo com o Edge `--headless --print-to-pdf`). `/excell` redireciona para
-  `/excel` (`vercel.json`). O `frontend_smoke_test.py` confirma que os dois ficheiros existem.
+  `/excel` (`vercel.json`). Até 700 px mostra uma ronda de cada vez (`data-r` + `.atual`), com o total e o lugar sempre à vista.
+  Os jogos terminados ficam no `localStorage` (`poker-dados-historico`), só naquele aparelho: não há servidor. O `frontend_smoke_test.py` confirma que os dois ficheiros existem.
 
 ## 3. Regras a manter
 
