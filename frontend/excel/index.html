@@ -16,7 +16,8 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: #fff; color: #1b2738; font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     header { background: var(--escuro); color: #fff; padding: 1.25rem 1rem; }
-    header > *, main { max-width: 75rem; margin-inline: auto; }
+    header > * { max-width: 88rem; margin-inline: auto; }
+    main { max-width: 90rem; margin-inline: auto; }
     h1 { font-size: 1.5rem; line-height: 1.2; margin-block: 0 .35rem; }
     header p { margin-block: 0; }
     main { padding: 1rem; }
@@ -25,15 +26,18 @@
     .botoes a, .botoes button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .55rem 1rem; border: 2px solid var(--azul); border-radius: .5rem; background: #fff; color: var(--azul); text-decoration: none; cursor: pointer; }
     .botoes a { background: var(--azul); color: #fff; }
     :focus-visible { outline: 3px solid #f0a202; outline-offset: 2px; }
-    .rolar { overflow-x: auto; border: 1px solid var(--linha); border-radius: .5rem; }
+    .moldura { overflow: hidden; border: 1px solid var(--linha); border-radius: .5rem; }
     table { border-collapse: separate; border-spacing: 0; }
     th, td { border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha); padding: .35rem; text-align: center; background: #fff; }
     thead th { background: var(--azul); color: #fff; white-space: nowrap; padding: .55rem .5rem; }
-    #grelha th:first-child { position: sticky; left: 0; z-index: 1; }
+    #grelha { width: 100%; table-layout: fixed; }
+    #grelha th:first-child { width: 8rem; }
+    #grelha th:nth-last-child(2) { width: 4rem; }
+    #grelha th:last-child { width: 7rem; }
+    #grelha thead th { padding-inline: .2rem; }
     #grelha tbody th { background: var(--claro); }
-    #grelha input, #grelha select { font: inherit; height: 2.75rem; border: 1px solid var(--linha); border-radius: .35rem; background: #fff; color: inherit; padding: 0 .4rem; }
-    #grelha input { width: 7.5rem; font-weight: 600; }
-    #grelha select { width: 9rem; }
+    #grelha input, #grelha select { font: inherit; height: 2.75rem; border: 1px solid var(--linha); border-radius: .35rem; background: #fff; color: inherit; width: 100%; padding: 0 .25rem; text-overflow: ellipsis; }
+    #grelha input { font-weight: 600; }
     #grelha td:nth-last-child(-n+2) { font-weight: 700; font-size: 1.1rem; }
     #grelha tr.primeiro td:nth-last-child(-n+2) { background: #ffe9a8; }
     #pontos { border: 1px solid var(--linha); border-right: 0; border-bottom: 0; }
@@ -46,9 +50,10 @@
     #jogos button { font: inherit; min-height: 2.75rem; border: 0; padding: 0; background: none; color: #a3261b; text-decoration: underline; cursor: pointer; }
     .nota { color: #46566c; font-size: .95rem; max-width: 65ch; }
     .rondas, .curto { display: none; }
-    @media screen and (max-width: 700px) {
-      main { padding: .75rem .5rem; }
-      header { padding: .9rem .75rem; }
+    @media screen and (max-width: 1099px) {
+      header > * { max-width: 45rem; }
+      main { max-width: 46rem; padding: .75rem .5rem; }
+      header { padding: .9rem .5rem; }
       h1 { font-size: 1.25rem; }
       .largo { display: none; }
       .curto { display: inline; }
@@ -59,11 +64,10 @@
       .rondas button:disabled { opacity: .3; cursor: default; }
       /* Uma ronda de cada vez, para o total e o lugar caberem no ecrã. */
       #grelha [data-r]:not(.atual) { display: none; }
-      #grelha { width: 100%; table-layout: fixed; }
       #grelha th:first-child { width: 29%; }
       #grelha th:nth-last-child(-n+2) { width: 14%; font-size: .85rem; }
       #grelha th, #grelha td { padding-inline: .2rem; }
-      #grelha input, #grelha select { width: 100%; padding: 0 .15rem; }
+      #grelha input, #grelha select { padding: 0 .15rem; }
     }
     @page { size: A4 landscape; margin: 10mm; }
     @media print {
@@ -71,11 +75,12 @@
       .botoes, .rondas, .ecra { display: none; }
       header, main { padding: .5rem 0; }
       header { padding-inline: .75rem; }
-      .rolar { overflow: visible; border: 0; }
-      #grelha { width: 100%; table-layout: fixed; font-size: .7rem; }
+      .moldura { overflow: visible; border: 0; }
+      #grelha { font-size: .7rem; }
       #grelha th, #grelha td { padding: .15rem; }
+      #grelha th:nth-last-child(-n+2) { width: auto; }
       #grelha th:first-child { width: 6.5rem; }
-      #grelha input, #grelha select { width: 100%; border: 0; appearance: none; background: none; }
+      #grelha input, #grelha select { padding: 0 .4rem; border: 0; appearance: none; background: none; }
       #grelha td:nth-last-child(-n+2) { font-size: .8rem; }
       .pagina { break-before: page; }
     }
@@ -97,10 +102,10 @@
     <strong id="qual" aria-live="polite"></strong>
     <button type="button" id="seguinte" aria-label="Ronda seguinte">›</button>
   </div>
-  <div class="rolar" role="region" aria-label="Grelha de pontuação" tabindex="0">
+  <div class="moldura">
     <table id="grelha"><thead><tr></tr></thead><tbody></tbody></table>
   </div>
-  <p class="nota ecra"><span class="largo">Desliza a grelha para o lado para veres as 10 rondas e o total. </span>O jogo e o histórico ficam guardados só neste aparelho.</p>
+  <p class="nota ecra">O jogo e o histórico ficam guardados só neste aparelho.</p>
 
   <div class="botoes"><button type="button" id="terminar">Guardar jogo e começar outro</button></div>
 
@@ -132,7 +137,7 @@
   const JOGADORES = 8, RONDAS = 10, CHAVE = "poker-dados", HISTORICO = "poker-dados-historico";
   const numeros = (n) => Array.from({ length: n }, (_, i) => i + 1);
   const pontos = [...document.querySelectorAll("#pontos tbody tr")].map((tr) => [tr.cells[0].textContent, Number(tr.cells[1].textContent)]);
-  const opcoes = '<option value=""></option>' + pontos.map(([nome], i) => `<option value="${i}">${nome}</option>`).join("");
+  const opcoes = '<option value=""></option>' + pontos.map(([nome, p], i) => `<option value="${i}">${p} · ${nome}</option>`).join("");
 
   document.querySelector("#grelha thead tr").innerHTML =
     '<th scope="col">Jogador</th>' + numeros(RONDAS).map((r) => `<th scope="col" data-r="${r}">Ronda ${r}</th>`).join("") +
