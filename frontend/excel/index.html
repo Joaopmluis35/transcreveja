@@ -25,6 +25,7 @@
     .botoes { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
     .botoes a, .botoes button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .55rem 1rem; border: 2px solid var(--azul); border-radius: .5rem; background: #fff; color: var(--azul); text-decoration: none; cursor: pointer; }
     .botoes a { background: var(--azul); color: #fff; }
+    .botoes #limpar { border-color: #a3261b; color: #a3261b; }
     :focus-visible { outline: 3px solid #f0a202; outline-offset: 2px; }
     .moldura { overflow: hidden; border: 1px solid var(--linha); border-radius: .5rem; }
     table { border-collapse: separate; border-spacing: 0; }
@@ -107,7 +108,7 @@
   </div>
   <p class="nota ecra">O jogo e o histórico ficam guardados só neste aparelho.</p>
 
-  <div class="botoes"><button type="button" id="terminar">Guardar jogo e começar outro</button></div>
+  <div class="botoes"><button type="button" id="terminar">Guardar jogo e começar outro</button><button type="button" id="limpar">Limpar tudo</button></div>
 
   <section class="ecra">
     <h2>Histórico de jogos</h2>
@@ -225,6 +226,12 @@
   }
   mostrarHistorico();
 
+  function esvaziar(lista) {
+    lista.forEach((c) => { c.value = ""; });
+    corpo.dispatchEvent(new Event("input"));
+    mostrarRonda(1);
+  }
+
   document.getElementById("terminar").addEventListener("click", () => {
     const linhas = [...corpo.rows].map((tr) => ({ nome: tr.querySelector("input").value.trim(), pontos: pontosDe(tr) }));
     const jogadas = Math.max(...linhas.map((j) => j.pontos.reduce((u, p, i) => (p ? i + 1 : u), 0)));
@@ -234,10 +241,12 @@
       .filter((j, i) => linhas[i].nome || somar(j.pontos));
     if (!gravarHistorico([{ data: new Date().toISOString(), jogadores }, ...lerHistorico()]) &&
         !confirm("Este browser não deixou guardar o jogo. Começar outro na mesma? Os pontos perdem-se.")) return;
-    campos.forEach((c) => { if (c.tagName === "SELECT") c.value = ""; });
-    corpo.dispatchEvent(new Event("input"));
-    mostrarRonda(1);
+    esvaziar(campos.filter((c) => c.tagName === "SELECT"));
     mostrarHistorico();
+  });
+
+  document.getElementById("limpar").addEventListener("click", () => {
+    if (confirm("Apagar os nomes e os pontos deste jogo? Não dá para voltar atrás. O histórico fica guardado.")) esvaziar(campos);
   });
 </script>
 </body>

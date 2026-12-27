@@ -482,7 +482,7 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   «Pontuação» da própria página e o jogo fica no `localStorage` (`poker-dados`). Descarrega o `.xlsx` e um PDF feito a partir da
   impressão da página (se a página mudar, voltar a gerá-lo com o Edge `--headless --print-to-pdf`). `/excell` redireciona para
   `/excel` (`vercel.json`). Nunca há scroll horizontal: a partir de 1100 px cabem as 10 rondas; abaixo mostra uma ronda de cada vez (`data-r` + `.atual`), com o total e o lugar sempre à vista.
-  Os jogos terminados ficam no `localStorage` (`poker-dados-historico`), só naquele aparelho: não há servidor. O `frontend_smoke_test.py` confirma que os dois ficheiros existem.
+  Os jogos terminados ficam no `localStorage` (`poker-dados-historico`), só naquele aparelho: não há servidor. «Limpar tudo» pede confirmação e apaga só o jogo atual, nunca o histórico. O `frontend_smoke_test.py` confirma que os dois ficheiros existem.
 
 ## 3. Regras a manter
 
