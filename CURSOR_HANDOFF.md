@@ -483,6 +483,10 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   impressão da página (se a página mudar, voltar a gerá-lo com o Edge `--headless --print-to-pdf`). `/excell` redireciona para
   `/excel` (`vercel.json`). Nunca há scroll horizontal: a partir de 1100 px cabem as 10 rondas; abaixo mostra uma ronda de cada vez (`data-r` + `.atual`), com o total e o lugar sempre à vista.
   Os jogos terminados ficam no `localStorage` (`poker-dados-historico`), só naquele aparelho: não há servidor. «Limpar tudo» pede confirmação e apaga só o jogo atual, nunca o histórico. O `frontend_smoke_test.py` confirma que os dois ficheiros existem.
+  **Enviar por email:** `POST /api/poker-dados/email` recebe só o email, os nomes e os pontos; o PDF é feito na API (`backend/poker_pdf.py`,
+  ReportLab) e o texto do email é fixo, para não servir para spam. Só aceita pedidos do site; limites: 5/hora por pessoa, 3/dia por
+  destinatário e 30/dia no total (`RATE_LIMIT_POKER_DAY`; o Resend grátis dá 100/dia, que também servem para repor palavras-passe). O registo
+  de emails do backoffice guarda o endereço tapado. Se mudar a tabela de pontos, muda-a também no `poker_pdf.py` (há um teste que compara).
 
 ## 3. Regras a manter
 

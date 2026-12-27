@@ -1,6 +1,7 @@
 """Envio de notificações por email — Resend (HTTPS) ou SMTP."""
 from __future__ import annotations
 
+import base64
 import logging
 import os
 import re
@@ -16,6 +17,10 @@ _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 def _normalize_email(addr: str) -> str:
     return re.sub(r"\s+", "", (addr or "").strip())
+
+
+def _mask_email(addr: str) -> str:
+    return f"{addr[:1]}***@{addr.rpartition('@')[2]}"
 
 
 def _db_config() -> dict[str, str]:
@@ -139,11 +144,18 @@ def _parse_resend_error(resp: requests.Response) -> str:
     return (resp.text or "")[:300]
 
 
-def _send_via_resend(to: str, subject: str, body: str) -> tuple[bool, str | None]:
+def _send_via_resend(
+    to: str, subject: str, body: str, attachment: tuple[str, bytes] | None = None
+) -> tuple[bool, str | None]:
     api_key = (os.getenv("RESEND_API_KEY") or "").strip()
     if not api_key:
         return False, None
     from_addr = notify_from_address()
+    payload: dict = {"from": from_addr, "to": [to], "subject": subject, "text": body}
+    if attachment:
+        payload["attachments"] = [
+            {"filename": attachment[0], "content": base64.b64encode(attachment[1]).decode("ascii")}
+        ]
     try:
         resp = requests.post(
             "https://api.resend.com/emails",
@@ -151,16 +163,11 @@ def _send_via_resend(to: str, subject: str, body: str) -> tuple[bool, str | None
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             },
-            json={
-                "from": from_addr,
-                "to": [to],
-                "subject": subject,
-                "text": body,
-            },
+            json=payload,
             timeout=25,
         )
         if resp.status_code in (200, 201):
-            logger.info("Notificação enviada via Resend → %s (%s)", to, subject)
+            logger.info("Notificação enviada via Resend → %s (%s)", _mask_email(to), subject)
             return True, "resend"
         detail = _parse_resend_error(resp)
         err = f"Resend {resp.status_code}: {detail}"
@@ -201,7 +208,7 @@ def _send_via_smtp(
                 smtp.ehlo()
                 smtp.login(smtp_user, smtp_password)
                 smtp.send_message(msg)
-        logger.info("Notificação enviada via SMTP → %s (%s)", msg["To"], msg["Subject"])
+        logger.info("Notificação enviada via SMTP → %s (%s)", _mask_email(str(msg["To"])), msg["Subject"])
         mode = "smtp_ssl" if use_ssl else "smtp_starttls"
         return True, mode
     except Exception as exc:
@@ -218,33 +225,39 @@ def send_notification_email(
     to: str | None = None,
     kind: str = "activity",
     actor: str | None = None,
+    attachment: tuple[str, bytes] | None = None,
+    mask_recipient: bool = False,
 ) -> tuple[bool, str | None]:
-    """Envia email. Retorna (ok, erro). Preferir RESEND_API_KEY no Render."""
+    """Envia email. Retorna (ok, erro). Preferir RESEND_API_KEY no Render.
+
+    attachment: (nome do PDF, conteúdo). mask_recipient: não guardar o endereço completo no registo.
+    """
     recipient = _normalize_email(to or notify_email_to())
+    logged = _mask_email(recipient) if mask_recipient else recipient
     if not recipient:
         detail = "Destinatário em falta — define o email no backoffice → Emails."
         _record_email_log(kind, "-", assunto, "failed", detail=detail, actor=actor)
         return False, detail
     if not _EMAIL_RE.match(recipient):
         detail = f"Email de destino inválido: {recipient!r}"
-        _record_email_log(kind, recipient, assunto, "failed", detail=detail, actor=actor)
+        _record_email_log(kind, logged, assunto, "failed", detail=detail, actor=actor)
         return False, detail
 
-    ok, via = _send_via_resend(recipient, assunto, mensagem)
+    ok, via = _send_via_resend(recipient, assunto, mensagem, attachment)
     if ok:
-        _record_email_log(kind, recipient, assunto, "sent", detail=via, actor=actor)
+        _record_email_log(kind, logged, assunto, "sent", detail=via, actor=actor)
         return True, None
 
     last_err = via
 
     if _resend_configured() and not _smtp_fallback_enabled():
         detail = last_err or "Resend falhou e SMTP fallback está desativado."
-        _record_email_log(kind, recipient, assunto, "failed", detail=detail, actor=actor)
+        _record_email_log(kind, logged, assunto, "failed", detail=detail, actor=actor)
         return False, detail
 
     if not _smtp_configured():
         detail = last_err or "Configure RESEND_API_KEY (recomendado) ou SMTP_USER/SMTP_PASSWORD."
-        _record_email_log(kind, recipient, assunto, "failed", detail=detail, actor=actor)
+        _record_email_log(kind, logged, assunto, "failed", detail=detail, actor=actor)
         return False, detail
 
     msg = EmailMessage()
@@ -252,6 +265,8 @@ def send_notification_email(
     msg["Subject"] = assunto
     msg["From"] = os.getenv("SMTP_FROM", "notificacoes@ouviescrevi.pt")
     msg["To"] = recipient
+    if attachment:
+        msg.add_attachment(attachment[1], maintype="application", subtype="pdf", filename=attachment[0])
 
     preferred_port = int(os.getenv("SMTP_PORT", "465"))
     attempts: list[tuple[bool, int]] = (
@@ -261,12 +276,12 @@ def send_notification_email(
     for use_ssl, port in attempts:
         ok, err = _send_via_smtp(msg, use_ssl=use_ssl, port=port)
         if ok:
-            _record_email_log(kind, recipient, assunto, "sent", detail=err, actor=actor)
+            _record_email_log(kind, logged, assunto, "sent", detail=err, actor=actor)
             return True, None
         last_err = err
 
     detail = last_err or "Falha SMTP e Resend."
-    _record_email_log(kind, recipient, assunto, "failed", detail=detail, actor=actor)
+    _record_email_log(kind, logged, assunto, "failed", detail=detail, actor=actor)
     return False, detail
 
 

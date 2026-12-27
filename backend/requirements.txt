@@ -18,3 +18,4 @@ jinja2==3.1.6
 libsql>=0.1.11,<0.2  # Turso Cloud (SQLite remoto, plano grátis)
 stripe==15.3.0
 python-docx==1.2.0
+reportlab==5.0.0

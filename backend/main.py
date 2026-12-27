@@ -2,7 +2,7 @@
 from fastapi import FastAPI, File, UploadFile, Request, HTTPException, APIRouter, Form, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime, date
 from dotenv import load_dotenv
 
@@ -4037,6 +4037,54 @@ async def transcript_chat(req: TranscriptChatRequest, request: Request):
         return {"answer": answer}
     except Exception as e:
         raise ai_http_error(e) from e
+
+
+class PokerJogador(BaseModel):
+    nome: str = Field("", max_length=30)
+    pontos: list[int] = Field([], max_length=10)
+
+
+class PokerEmailRequest(BaseModel):
+    email: str = Field(max_length=254)
+    jogadores: list[PokerJogador] = Field([], max_length=8)
+
+
+_POKER_EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", re.ASCII)
+# O Resend grátis envia 100 emails por dia: este teto deixa sempre lugar para os de recuperar a palavra-passe.
+RATE_LIMIT_POKER_DAY = int(os.getenv("RATE_LIMIT_POKER_DAY", "30"))
+
+
+@app.post("/api/poker-dados/email")
+def poker_dados_email(req: PokerEmailRequest, request: Request):
+    """Página /excel: envia a grelha em PDF para o email escrito. Texto fixo e PDF feito aqui, para não servir para spam."""
+    from email_notify import send_notification_email
+    from poker_pdf import COMBINACOES, criar_pdf
+
+    if not origin_is_allowed(request, ALLOWED_ORIGINS):
+        raise HTTPException(status_code=403, detail="Origem não autorizada.")
+    email = req.email.strip().lower()
+    if not _POKER_EMAIL_RE.fullmatch(email):
+        raise HTTPException(status_code=400, detail="Este email não parece válido. Confirma e tenta outra vez.")
+    if any(p and p not in COMBINACOES for j in req.jogadores for p in j.pontos):
+        raise HTTPException(status_code=400, detail="Há pontos que não existem na tabela.")
+    enforce_rate_limit(request, "poker-email", 5, 3600)
+    RATE_LIMITER.check(email, "poker-email-destino", 3, 86_400)
+    RATE_LIMITER.check("todos", "poker-email-dia", RATE_LIMIT_POKER_DAY, 86_400)
+    pdf = criar_pdf([(j.nome, j.pontos) for j in req.jogadores])
+    ok, _ = send_notification_email(
+        "Olá,\n\n"
+        "Em anexo segue a grelha do poker de dados, em PDF.\n\n"
+        "Este email foi pedido em https://www.ouviescrevi.pt/excel por alguém que escreveu este endereço. "
+        "Se não estavas à espera dele, ignora-o: não ficas inscrito em nada.\n",
+        "Poker de dados: grelha de pontuação",
+        to=email,
+        kind="poker_pdf",
+        attachment=("Poker_de_Dados.pdf", pdf),
+        mask_recipient=True,
+    )
+    if not ok:
+        raise HTTPException(status_code=502, detail="Não foi possível enviar o email. Tenta mais tarde.")
+    return {"ok": True}
 
 
 class HelpChatRequest(BaseModel):

@@ -23,3 +23,4 @@ imageio-ffmpeg
 gtts
 moviepy==1.0.3
 mammoth
+reportlab==5.0.0

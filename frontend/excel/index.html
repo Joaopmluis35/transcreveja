@@ -25,6 +25,15 @@
     .botoes { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
     .botoes a, .botoes button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .55rem 1rem; border: 2px solid var(--azul); border-radius: .5rem; background: #fff; color: var(--azul); text-decoration: none; cursor: pointer; }
     .botoes a { background: var(--azul); color: #fff; }
+    #porEmail { max-width: 32rem; }
+    #porEmail label { display: block; font-weight: 600; margin-bottom: .35rem; }
+    #porEmail .botoes { display: flex; flex-wrap: nowrap; margin-bottom: 0; }
+    #porEmail input { flex: 1; min-width: 0; font: inherit; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #7d8da5; border-radius: .5rem; }
+    #porEmail button { background: var(--azul); color: #fff; }
+    #porEmail button:disabled { opacity: .6; cursor: wait; }
+    #porEmail .nota { margin-block: .35rem 1rem; }
+    #estadoEmail { margin-block: 0 1rem; font-weight: 600; }
+    #estadoEmail:empty { display: none; }
     .botoes #limpar { border-color: #a3261b; color: #a3261b; }
     :focus-visible { outline: 3px solid #f0a202; outline-offset: 2px; }
     .moldura { overflow: hidden; border: 1px solid var(--linha); border-radius: .5rem; }
@@ -58,7 +67,8 @@
       h1 { font-size: 1.25rem; }
       .largo { display: none; }
       .curto { display: inline; }
-      .botoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+      .botoes { display: grid; grid-template-columns: 1fr 1fr; }
+      #abrirEmail { grid-column: 1 / -1; }
       .botoes a, .botoes button { padding-inline: .5rem; text-align: center; }
       .rondas { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; font-size: 1.15rem; color: var(--escuro); }
       .rondas button { width: 4rem; height: 2.75rem; border: 0; border-radius: .5rem; background: var(--escuro); color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer; }
@@ -96,7 +106,17 @@
   <div class="botoes">
     <a href="/excel/Grelha_Poker_de_Dados.xlsx" download>Descarregar Excel</a>
     <a href="/excel/Grelha_Poker_de_Dados.pdf" download>Descarregar PDF</a>
+    <button type="button" id="abrirEmail" aria-expanded="false" aria-controls="porEmail">Enviar por email</button>
   </div>
+  <form id="porEmail" class="ecra" hidden>
+    <label for="email">Enviar este jogo em PDF para:</label>
+    <div class="botoes">
+      <input type="email" id="email" required maxlength="254" autocomplete="email" placeholder="nome@exemplo.pt">
+      <button type="submit">Enviar</button>
+    </div>
+    <p class="nota">O PDF leva os nomes e os pontos que estão na grelha. O email só serve para este envio.</p>
+  </form>
+  <p id="estadoEmail" class="ecra" role="status"></p>
 
   <div class="rondas">
     <button type="button" id="anterior" aria-label="Ronda anterior">‹</button>
@@ -225,6 +245,42 @@
     }));
   }
   mostrarHistorico();
+
+  const abrirEmail = document.getElementById("abrirEmail"), porEmail = document.getElementById("porEmail");
+  const caixaEmail = document.getElementById("email"), estadoEmail = document.getElementById("estadoEmail");
+  function mostrarEmail(mostrar) {
+    porEmail.hidden = !mostrar;
+    abrirEmail.setAttribute("aria-expanded", String(mostrar));
+  }
+  abrirEmail.addEventListener("click", () => {
+    mostrarEmail(porEmail.hidden);
+    estadoEmail.textContent = "";
+    if (!porEmail.hidden) caixaEmail.focus();
+  });
+  porEmail.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const enviar = porEmail.querySelector("button"), email = caixaEmail.value.trim();
+    const jogadores = [...corpo.rows].map((tr) => ({ nome: tr.querySelector("input").value.trim(), pontos: pontosDe(tr) }));
+    enviar.disabled = true;
+    estadoEmail.textContent = "A enviar… Pode demorar até um minuto.";
+    let mensagem = "Não foi possível enviar. Vê se tens internet e tenta outra vez.";
+    try {
+      const resposta = await fetch("https://api.ouviescrevi.pt/api/poker-dados/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, jogadores }),
+      });
+      if (resposta.ok) {
+        mensagem = `Enviado para ${email}. Se não aparecer, vê no spam.`;
+        mostrarEmail(false);
+      } else {
+        const { detail } = await resposta.json();
+        if (typeof detail === "string") mensagem = detail;
+      }
+    } catch (erro) {}
+    estadoEmail.textContent = mensagem;
+    enviar.disabled = false;
+  });
 
   function esvaziar(lista) {
     lista.forEach((c) => { c.value = ""; });
