@@ -110,6 +110,12 @@ def main() -> int:
         if f'<link rel="canonical" href="{want}">' not in home.read_text(encoding="utf-8"):
             errors.append(f"Home page {home.relative_to(ROOT)}: canonical must be {want}")
 
+    # Página /excel: os botões de descarregar apontam para ficheiros que existem.
+    excel = (FRONTEND / "excel" / "index.html").read_text(encoding="utf-8")
+    for ref in re.findall(r'<a href="([^"]+)" download', excel) or ["/excel/(sem botões)"]:
+        if not (FRONTEND / ref.lstrip("/")).is_file():
+            errors.append(f"/excel: missing download {ref}")
+
     for url_path in sitemap_paths():
         file_path = path_from_url_path(url_path)
         if not file_path.is_file():

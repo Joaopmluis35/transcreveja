@@ -17,6 +17,7 @@
   "redirects": [
     { "source": "/index2.html", "destination": "/index.html", "permanent": true },
     { "source": "/admin.html", "destination": "/index.html", "permanent": true },
+    { "source": "/excell", "destination": "/excel", "permanent": false },
     { "source": "/archive/:path*", "destination": "/index.html", "permanent": true },
     { "source": "/api/:path*", "destination": "https://api.ouviescrevi.pt/api/:path*", "permanent": false }
   ],
