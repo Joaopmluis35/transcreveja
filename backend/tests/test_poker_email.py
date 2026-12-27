@@ -1,14 +1,17 @@
-"""Testes — página /excel: enviar a grelha de poker de dados em PDF por email."""
+"""Testes — página /excel: enviar a grelha de poker de dados em PDF e Excel por email."""
 from __future__ import annotations
 
 import base64
+import io
 import re
 import uuid
+import zipfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
-import poker_pdf
+import poker_dados
 
 URL = "/api/poker-dados/email"
 ORIGEM = {"origin": "http://testserver"}
@@ -35,18 +38,20 @@ def enviados(client, monkeypatch):
     return pedidos
 
 
-def test_envia_pdf_e_nao_guarda_o_endereco(client, enviados):
+def test_envia_pdf_e_excel_e_nao_guarda_o_endereco(client, enviados):
     import admin_store
 
     email = _email()
     res = client.post(URL, json={"email": f" {email.upper()} ", "jogadores": JOGO}, headers=ORIGEM)
     assert res.status_code == 200, res.text
     assert enviados[0]["to"] == [email]
-    anexo = enviados[0]["attachments"][0]
-    assert anexo["filename"].endswith(".pdf") and base64.b64decode(anexo["content"]).startswith(b"%PDF-")
+    anexos = {a["filename"]: base64.b64decode(a["content"]) for a in enviados[0]["attachments"]}
+    assert list(anexos) == ["Poker_de_Dados.pdf", "Poker_de_Dados.xlsx"]
+    assert anexos["Poker_de_Dados.pdf"].startswith(b"%PDF-")
+    assert zipfile.ZipFile(io.BytesIO(anexos["Poker_de_Dados.xlsx"])).testzip() is None
     assert "Ana" not in enviados[0]["text"] + enviados[0]["subject"]
     registo = admin_store.list_email_notifications(limit=1)[0]
-    assert (registo["kind"], registo["recipient"]) == ("poker_pdf", "p***@ouviescrevi.pt")
+    assert (registo["kind"], registo["recipient"]) == ("poker_dados", "p***@ouviescrevi.pt")
 
 
 @pytest.mark.parametrize("corpo", [
@@ -91,14 +96,35 @@ def test_falha_do_servico_de_email_chega_a_pessoa(client, enviados, monkeypatch)
 
 
 def test_grelha_totais_empates_e_vazia():
-    linhas = poker_pdf.linhas_da_grelha([("Ana", [5, 5]), ("", [10]), ("Zé 🎲", [1]), ("Rui", []), ("", [])])
+    linhas = poker_dados.linhas_da_grelha([("Ana", [5, 5]), ("", [10]), ("Zé 🎲", [1]), ("Rui", []), ("", [])])
     assert [(l[0], l[-2], l[-1]) for l in linhas] == [
         ("Ana", "10", "1.º"), ("Jogador 2", "10", "1.º"), ("Zé ?", "1", "3.º"), ("Rui", "", "")]
     assert all(len(l) == 13 for l in linhas)
-    assert [l[0] for l in poker_pdf.linhas_da_grelha([])] == [f"Jogador {i}" for i in range(1, 9)]
+    assert [l[0] for l in poker_dados.linhas_da_grelha([])] == [f"Jogador {i}" for i in range(1, 9)]
 
 
 def test_pontuacao_igual_a_da_pagina():
     html = (Path(__file__).resolve().parents[2] / "frontend/excel/index.html").read_text(encoding="utf-8")
     pagina = {int(p): nome for nome, p in re.findall(r'<th scope="row">([^<$]+)</th><td>(\d+)</td>', html)}
-    assert pagina == poker_pdf.COMBINACOES
+    assert pagina == poker_dados.COMBINACOES
+
+
+def _celulas(excel: bytes) -> dict[str, str]:
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    folha = ElementTree.fromstring(zipfile.ZipFile(io.BytesIO(excel)).read("xl/worksheets/sheet1.xml"))
+    return {c.get("r"): "".join(x.text or "" for x in c.iter() if x.tag in (ns + "t", ns + "v")) for c in folha.iter(ns + "c")}
+
+
+def test_excel_preenchido():
+    jogo = [("=1+1 <Ana> & Zé 🎲\x07", [10, 0, 7]), ("", [1]), ("Rui", [10, 7]), ("", [])]
+    c = _celulas(poker_dados.criar_excel(jogo))
+    assert [c[f"A{l}"] for l in (5, 6, 7, 8, 12)] == ["=1+1 <Ana> & Zé 🎲", "Jogador 2", "Rui", "Jogador 4", "Jogador 8"]
+    assert (c["B5"], c["C5"], c["D5"]) == ("Grande Poker (5 iguais)", "", "Poker (4 iguais)")
+    assert [(c[f"L{l}"], c[f"M{l}"]) for l in (5, 6, 7, 8)] == [("17", "1"), ("1", "3"), ("17", "1"), ("", "")]
+    cheio = _celulas(poker_dados.criar_excel([(f"J{i}", [10] * 10) for i in range(8)]))
+    assert cheio["K12"] == "Grande Poker (5 iguais)" and cheio["L12"] == "100"
+
+
+def test_modelo_do_excel_igual_ao_da_pagina():
+    pagina = Path(__file__).resolve().parents[2] / "frontend/excel/Grelha_Poker_de_Dados.xlsx"
+    assert poker_dados.MODELO_EXCEL.read_bytes() == pagina.read_bytes()

@@ -4056,9 +4056,9 @@ RATE_LIMIT_POKER_DAY = int(os.getenv("RATE_LIMIT_POKER_DAY", "30"))
 
 @app.post("/api/poker-dados/email")
 def poker_dados_email(req: PokerEmailRequest, request: Request):
-    """Página /excel: envia a grelha em PDF para o email escrito. Texto fixo e PDF feito aqui, para não servir para spam."""
+    """Página /excel: envia a grelha em PDF e Excel para o email escrito. Texto fixo e ficheiros feitos aqui, para não servir para spam."""
     from email_notify import send_notification_email
-    from poker_pdf import COMBINACOES, criar_pdf
+    from poker_dados import COMBINACOES, criar_excel, criar_pdf
 
     if not origin_is_allowed(request, ALLOWED_ORIGINS):
         raise HTTPException(status_code=403, detail="Origem não autorizada.")
@@ -4070,16 +4070,16 @@ def poker_dados_email(req: PokerEmailRequest, request: Request):
     enforce_rate_limit(request, "poker-email", 5, 3600)
     RATE_LIMITER.check(email, "poker-email-destino", 3, 86_400)
     RATE_LIMITER.check("todos", "poker-email-dia", RATE_LIMIT_POKER_DAY, 86_400)
-    pdf = criar_pdf([(j.nome, j.pontos) for j in req.jogadores])
+    jogo = [(j.nome, j.pontos) for j in req.jogadores]
     ok, _ = send_notification_email(
         "Olá,\n\n"
-        "Em anexo segue a grelha do poker de dados, em PDF.\n\n"
+        "Em anexo segue a grelha do poker de dados, em PDF e em Excel.\n\n"
         "Este email foi pedido em https://www.ouviescrevi.pt/excel por alguém que escreveu este endereço. "
         "Se não estavas à espera dele, ignora-o: não ficas inscrito em nada.\n",
         "Poker de dados: grelha de pontuação",
         to=email,
-        kind="poker_pdf",
-        attachment=("Poker_de_Dados.pdf", pdf),
+        kind="poker_dados",
+        attachments=[("Poker_de_Dados.pdf", criar_pdf(jogo)), ("Poker_de_Dados.xlsx", criar_excel(jogo))],
         mask_recipient=True,
     )
     if not ok:

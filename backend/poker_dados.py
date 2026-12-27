@@ -1,9 +1,14 @@
-"""PDF da grelha de poker de dados (página /excel), com os nomes e os pontos do jogo."""
+"""PDF e Excel da grelha de poker de dados (página /excel), com os nomes e os pontos do jogo."""
 from __future__ import annotations
 
 import io
+import zipfile
+from pathlib import Path
+from xml.sax.saxutils import escape
 
 RONDAS = 10
+# Cópia de frontend/excel/Grelha_Poker_de_Dados.xlsx: no Render a API só vê a pasta backend (o teste confirma que são iguais).
+MODELO_EXCEL = Path(__file__).with_name("Grelha_Poker_de_Dados.xlsx")
 # Os mesmos pontos da tabela «Pontuação» de frontend/excel/index.html (o teste confirma que são iguais).
 COMBINACOES = {
     1: "Um par",
@@ -83,4 +88,42 @@ def criar_pdf(jogadores: list[tuple[str, list[int]]]) -> bytes:
     SimpleDocTemplate(saida, pagesize=landscape(A4), title=titulo, author="Ouviescrevi",
                       leftMargin=30, rightMargin=30, topMargin=28, bottomMargin=28).build(
         [Paragraph(titulo, estilo), Spacer(1, 8), grelha, Spacer(1, 16), pontuacao])
+    return saida.getvalue()
+
+
+def criar_excel(jogadores: list[tuple[str, list[int]]]) -> bytes:
+    """Preenche o Excel da página. As listas e as fórmulas ficam; os totais vão já escritos, para se verem nas pré-visualizações."""
+    folha_xml = "xl/worksheets/sheet1.xml"
+    with zipfile.ZipFile(MODELO_EXCEL) as modelo:
+        partes = {nome: modelo.read(nome) for nome in modelo.namelist()}
+    folha = partes[folha_xml].decode("utf-8")
+
+    def trocar(antes: str, depois: str) -> None:
+        nonlocal folha
+        if folha.count(antes) != 1:
+            raise ValueError(f"O modelo do Excel mudou: {antes}")
+        folha = folha.replace(antes, depois)
+
+    def texto(valor: str) -> str:
+        return f't="inlineStr"><is><t>{escape(valor)}</t></is></c>'
+
+    totais = [sum(pontos) for _, pontos in jogadores]
+    for i, ((nome, pontos), total) in enumerate(zip(jogadores, totais), 1):
+        linha = i + 4  # os jogadores começam na linha 5
+        nome = "".join(c for c in " ".join(nome.split()) if c.isprintable())  # o XML não aceita caracteres de controlo
+        if nome:
+            trocar(f'<c r="A{linha}" s="4" {texto(f"Jogador {i}")}', f'<c r="A{linha}" s="4" {texto(nome)}')
+        for coluna, p in zip("BCDEFGHIJK", pontos):
+            if p:
+                trocar(f'<c r="{coluna}{linha}" s="5" t="n"></c>', f'<c r="{coluna}{linha}" s="5" {texto(COMBINACOES[p])}')
+        if total:
+            lugar = 1 + sum(t > total for t in totais)
+            trocar(f'$B$9,2,FALSE),0)</f><v></v></c><c r="M{linha}"', f'$B$9,2,FALSE),0)</f><v>{total}</v></c><c r="M{linha}"')
+            trocar(f'RANK(L{linha},$L$5:$L$12,0))</f><v></v>', f'RANK(L{linha},$L$5:$L$12,0))</f><v>{lugar}</v>')
+    partes[folha_xml] = folha.encode("utf-8")
+
+    saida = io.BytesIO()
+    with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as novo:
+        for nome, conteudo in partes.items():
+            novo.writestr(nome, conteudo)
     return saida.getvalue()

@@ -145,16 +145,16 @@ def _parse_resend_error(resp: requests.Response) -> str:
 
 
 def _send_via_resend(
-    to: str, subject: str, body: str, attachment: tuple[str, bytes] | None = None
+    to: str, subject: str, body: str, attachments: list[tuple[str, bytes]] | None = None
 ) -> tuple[bool, str | None]:
     api_key = (os.getenv("RESEND_API_KEY") or "").strip()
     if not api_key:
         return False, None
     from_addr = notify_from_address()
     payload: dict = {"from": from_addr, "to": [to], "subject": subject, "text": body}
-    if attachment:
+    if attachments:
         payload["attachments"] = [
-            {"filename": attachment[0], "content": base64.b64encode(attachment[1]).decode("ascii")}
+            {"filename": name, "content": base64.b64encode(content).decode("ascii")} for name, content in attachments
         ]
     try:
         resp = requests.post(
@@ -225,12 +225,12 @@ def send_notification_email(
     to: str | None = None,
     kind: str = "activity",
     actor: str | None = None,
-    attachment: tuple[str, bytes] | None = None,
+    attachments: list[tuple[str, bytes]] | None = None,
     mask_recipient: bool = False,
 ) -> tuple[bool, str | None]:
     """Envia email. Retorna (ok, erro). Preferir RESEND_API_KEY no Render.
 
-    attachment: (nome do PDF, conteúdo). mask_recipient: não guardar o endereço completo no registo.
+    attachments: lista de (nome do ficheiro, conteúdo). mask_recipient: não guardar o endereço completo no registo.
     """
     recipient = _normalize_email(to or notify_email_to())
     logged = _mask_email(recipient) if mask_recipient else recipient
@@ -243,7 +243,7 @@ def send_notification_email(
         _record_email_log(kind, logged, assunto, "failed", detail=detail, actor=actor)
         return False, detail
 
-    ok, via = _send_via_resend(recipient, assunto, mensagem, attachment)
+    ok, via = _send_via_resend(recipient, assunto, mensagem, attachments)
     if ok:
         _record_email_log(kind, logged, assunto, "sent", detail=via, actor=actor)
         return True, None
@@ -265,8 +265,8 @@ def send_notification_email(
     msg["Subject"] = assunto
     msg["From"] = os.getenv("SMTP_FROM", "notificacoes@ouviescrevi.pt")
     msg["To"] = recipient
-    if attachment:
-        msg.add_attachment(attachment[1], maintype="application", subtype="pdf", filename=attachment[0])
+    for name, content in attachments or []:
+        msg.add_attachment(content, maintype="application", subtype="octet-stream", filename=name)
 
     preferred_port = int(os.getenv("SMTP_PORT", "465"))
     attempts: list[tuple[bool, int]] = (
