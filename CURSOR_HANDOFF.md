@@ -484,6 +484,7 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   Por baixo de cada capa há só dois botões, «Ler» (abre a história) e «PDF» (descarrega); o «Ver PDF» está dentro da história.
   **Animação e hora:** os bonecos são tiras de 8 desenhos (`imagens/vivo-*.webp`) movidas só com CSS e param fora do ecrã, com o botão de pausa ou com «reduzir movimento». O relógio
   da igreja marca a hora de Lisboa e a página fica de noite entre o pôr e o nascer do sol em Aljustrel (calculado na página; `?dia` e `?noite` no endereço servem para espreitar).
+  **Título e autor:** o título é uma imagem (`titulo.webp`; `titulo-alto.webp` no telemóvel), com o nome no `alt`. O autor aparece em três bonecos: `vivo-fato`, `vivo-viola` e `vivo-escritor`.
   **Contador de visitas:** `/api/aljustrel/visitas` (POST soma 1, GET só lê), na tabela `contadores`: guarda só o número, sem dados de quem visita. Conta uma vez por separador
   (`sessionStorage`), ignora robôs e tem limite de 60 pedidos por hora por pessoa. Se a API não responder, o contador não aparece. Testes em `tests/test_aljustrel_contador.py`.
 - **Página `/excel` (27/12, Claude)**: grelha de pontuação de poker de dados, para abrir pelo link (`noindex`, fora do sitemap e dos
