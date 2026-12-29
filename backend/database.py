@@ -310,6 +310,9 @@ def criar_base() -> None:
         _migrate_visitas(cur)
         cur.execute("CREATE INDEX IF NOT EXISTS idx_visitas_day ON visitas(day)")
 
+        # Contador público da página /Aljustrel: só um número, sem dados de quem visita.
+        cur.execute("CREATE TABLE IF NOT EXISTS contadores (nome TEXT PRIMARY KEY, total INTEGER NOT NULL)")
+
         cur.execute("""
             CREATE TABLE IF NOT EXISTS site_content (
                 key TEXT PRIMARY KEY,

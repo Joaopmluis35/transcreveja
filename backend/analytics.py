@@ -154,6 +154,22 @@ def record_visit(
         conn.close()
 
 
+def contador(nome: str, somar: bool = False) -> int:
+    """Lê (e, se for pedido, aumenta em 1) um contador público. Não guarda nada sobre quem visita."""
+    conn = get_connection()
+    try:
+        if somar:
+            conn.execute(
+                "INSERT INTO contadores (nome, total) VALUES (?, 1) ON CONFLICT(nome) DO UPDATE SET total = total + 1",
+                (nome,),
+            )
+            conn.commit()
+        row = conn.execute("SELECT total FROM contadores WHERE nome = ?", (nome,)).fetchone()
+        return scalar_int(row, "total", index=0) if row else 0
+    finally:
+        conn.close()
+
+
 EVENTOS_PERCURSO = ("carregou", "terminou")
 
 

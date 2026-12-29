@@ -49,6 +49,8 @@ from security import (
 )
 from cms import get_all_content, get_seo_overrides
 from analytics import (
+    contador,
+    is_bot_visit,
     mask_ip_label,
     parse_owner_visitor_uids,
     record_event,
@@ -2625,6 +2627,17 @@ def track_visit(request: Request, body: TrackVisitRequest):
         utm_campaign=body.utm_campaign,
     )
     return {"ok": True}
+
+
+@app.api_route("/api/aljustrel/visitas", methods=["GET", "POST"])
+def aljustrel_visitas(request: Request):
+    """Contador da página /Aljustrel: o POST soma uma visita, o GET só lê. Os robôs não contam."""
+    if not origin_is_allowed(request, ALLOWED_ORIGINS):
+        raise HTTPException(status_code=403, detail="Origem não autorizada.")
+    enforce_rate_limit(request, "aljustrel", 60, 3600)
+    ip = client_ip(request)
+    somar = request.method == "POST" and not is_bot_visit(mask_ip_label(ip), request.headers.get("user-agent"))
+    return {"total": contador("aljustrel", somar)}
 
 
 class SuggestionRequest(BaseModel):
