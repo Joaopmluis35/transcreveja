@@ -116,6 +116,12 @@ def main() -> int:
         if not (FRONTEND / ref.lstrip("/")).is_file():
             errors.append(f"/excel: missing download {ref}")
 
+    # Página /Aljustrel: todas as capas, letras e PDF apontam para ficheiros que existem.
+    aljustrel = (FRONTEND / "Aljustrel" / "index.html").read_text(encoding="utf-8")
+    for ref in sorted(set(re.findall(r'/Aljustrel/[^")]+', aljustrel))) or ["/Aljustrel/(sem ficheiros)"]:
+        if not (FRONTEND / ref.lstrip("/")).is_file():
+            errors.append(f"/Aljustrel: missing file {ref}")
+
     for url_path in sitemap_paths():
         file_path = path_from_url_path(url_path)
         if not file_path.is_file():

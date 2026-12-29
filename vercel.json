@@ -22,6 +22,7 @@
     { "source": "/api/:path*", "destination": "https://api.ouviescrevi.pt/api/:path*", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/s/:id", "destination": "https://api.ouviescrevi.pt/share/:id" }
+    { "source": "/s/:id", "destination": "https://api.ouviescrevi.pt/share/:id" },
+    { "source": "/aljustrel", "destination": "/Aljustrel" }
   ]
 }

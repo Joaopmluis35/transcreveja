@@ -477,6 +477,10 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   - O `frontend_smoke_test.py` verifica estes pontos nas 5 páginas. Testado em local com transcrição simulada, não em produção.
   - Fica por fazer: avisos vindos do servidor (ex.: nas legendas) continuam em português em todas as línguas.
 
+- **Página `/Aljustrel` (29/12, Claude)**: catálogo de 32 histórias de João Luís sobre Aljustrel, com uma capa em cartoon cada, leitura na própria página e PDF para ver ou
+  descarregar. É independente do site (sem cabeçalho, cookies nem CSS do site), com `noindex` e fora do sitemap e dos menus. `/aljustrel` também abre (rewrite no `vercel.json`).
+  `frontend/Aljustrel/` é gerada por um guião fora deste repositório: **não editar à mão**, porque a próxima geração apaga as mudanças. Os PDF estão sem os dados de autor do ficheiro.
+  O `frontend_smoke_test.py` confirma que todas as capas, letras e PDF existem.
 - **Página `/excel` (27/12, Claude)**: grelha de pontuação de poker de dados, para abrir pelo link (`noindex`, fora do sitemap e dos
   menus). `frontend/excel/index.html` é independente (sem cabeçalho, cookies, CSS nem link do site, a pedido do dono); os pontos são lidos da tabela
   «Pontuação» da própria página e o jogo fica no `localStorage` (`poker-dados`). Descarrega o `.xlsx` e um PDF feito a partir da
