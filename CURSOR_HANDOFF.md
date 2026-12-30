@@ -484,6 +484,8 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   Por baixo de cada capa há «Ler» (abre a história), «PDF» (descarrega) e um olho (abre o PDF noutro separador); o «Ver PDF» está dentro da história.
   **Animação e hora:** os bonecos são tiras de 8 desenhos (`imagens/vivo-*.webp`) movidas só com CSS e param fora do ecrã, com o botão de pausa ou com «reduzir movimento». O relógio
   da igreja marca a hora de Lisboa e a página fica de noite entre o pôr e o nascer do sol em Aljustrel (calculado na página; a partir de 1h45 antes do pôr do sol mostra o fim de tarde, com o sol baixo; `?dia`, `?tarde` e `?noite` no endereço servem para espreitar).
+  **Um dia, uma história (30/12):** na rua passa uma figura diferente em cada dia da semana (hora de Lisboa): domingo `derby`, segunda `rosinha`, terça `carnaval`, quarta `mercado`, quinta `pota`,
+  sexta `levar`, sábado `avelinos` (`vivo-<nome>.webp`, só se descarrega a do dia). Classes `s0`…`s6` no `<html>`; para espreitar: `?terca`, ou `?terca&noite`.
   **Histórias animadas (30/12):** ao abrir uma história, a capa ganha vida com um filme curto sem som (`capas/<id>.mp4`, ~250 KB, só se descarrega nessa altura). Há um só `<video>` na
   página, com botão de pausa; pára quando a capa sai do ecrã e não toca com «reduzir movimento». Na vila rodam as velas do moinho e um grupo de mineiros entra na mina (`vivo-turno`, `vivo-boca`).
   As imagens e os filmes levam `?v=` com a soma do ficheiro.
