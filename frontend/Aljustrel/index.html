@@ -47,6 +47,7 @@ img{display:block;max-width:100%;height:auto}
 .velas{position:absolute;left:83.330%;top:58.310%;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(/Aljustrel/imagens/velas.webp?v=e155b711) 0 0/100% 100%}.noite .velas{background-image:url(/Aljustrel/imagens/velas-noite.webp?v=ba315a89)}
 .relogio circle{fill:#fffaf0;stroke:#4a3b66;stroke-width:4}
 .relogio path{stroke:#231a3a;stroke-width:2;stroke-linecap:round}.relogio .h{stroke-width:5.500}.relogio .m{stroke-width:3.600}
+.tarde{--ceu:#48598c}.tarde .vista{background-image:url(/Aljustrel/imagens/vila-tarde.webp?v=35491e6b)}.tarde .ceu .anda:not(.ave),.tarde .toca,.tarde .velas,.tarde .malacate{filter:brightness(.92) sepia(.18)}.tarde .vila p{color:#fff;text-shadow:0 1px 3px #1d2547}
 .noite{--ceu:#0c1962}.noite .vista{background-image:url(/Aljustrel/imagens/vila-noite.webp?v=ee4828a4)}
 .noite .relogio circle{fill:#ffe7a0;filter:drop-shadow(0 0 7px #ffc95a)}
 .noite .ceu .anda:not(.ave),.noite .toca,.noite .boca,.noite .malacate{filter:brightness(.56) saturate(.8)}
@@ -132,7 +133,7 @@ article{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,66ch);ju
 .largo{display:none}
 @media (min-width:900px){.largo{display:block}}
 @media (max-width:1279px){.cena{--v:.75}}
-@media (max-width:560px){.cena{--e:.31;--v:.5}.ceu{--e:.32}.a1{--e:.26;top:50%}.a2{--e:.2;top:53%}.a3{--e:.16;top:57%}.a4{--e:.15;top:63%}@keyframes atravessa{from{transform:translateX(-46%)}to{transform:translateX(108%)}}.jaula b{padding:.15em 0;font-size:.95rem;line-height:1.1}.jaula b span{display:block}#partilha span{display:none}.piso li p{gap:6px}.piso li p a{padding:0 .3em}.piso li p .ver{padding:0}.vila{padding-bottom:125vw;}.vista{width:100%;height:auto;aspect-ratio:9/14;left:0;background-image:url(/Aljustrel/imagens/vila-alta.webp?v=6b783ad9)}.noite .vista{background-image:url(/Aljustrel/imagens/vila-alta-noite.webp?v=5b272af2)}.relogio{left:71.38%;top:75.69%;width:7.4%}.velas{left:8.890%;top:62.900%;width:16.530%}.vila nav a{column-gap:.55em;font-size:.95rem}.vila nav small{font-size:.8em}.malacate{width:150px}.texto nav{grid-template-columns:1fr}.piso ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px;padding-inline:12px 16px}}
+@media (max-width:560px){.cena{--e:.31;--v:.5}.ceu{--e:.32}.a1{--e:.26;top:50%}.a2{--e:.2;top:53%}.a3{--e:.16;top:57%}.a4{--e:.15;top:63%}@keyframes atravessa{from{transform:translateX(-46%)}to{transform:translateX(108%)}}.jaula b{padding:.15em 0;font-size:.95rem;line-height:1.1}.jaula b span{display:block}#partilha span{display:none}.piso li p{gap:6px}.piso li p a{padding:0 .3em}.piso li p .ver{padding:0}.vila{padding-bottom:125vw;}.vista{width:100%;height:auto;aspect-ratio:9/14;left:0;background-image:url(/Aljustrel/imagens/vila-alta.webp?v=6b783ad9)}.tarde .vista{background-image:url(/Aljustrel/imagens/vila-alta-tarde.webp?v=f9be8e5)}.noite .vista{background-image:url(/Aljustrel/imagens/vila-alta-noite.webp?v=5b272af2)}.relogio{left:71.38%;top:75.69%;width:7.4%}.velas{left:8.890%;top:62.900%;width:16.530%}.vila nav a{column-gap:.55em;font-size:.95rem}.vila nav small{font-size:.8em}.malacate{width:150px}.texto nav{grid-template-columns:1fr}.piso ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px;padding-inline:12px 16px}}
 @media (max-width:350px){.topo{gap:4px}.topo a{font-size:.95rem}}
 @media (max-width:380px){.piso ul{grid-template-columns:1fr}}
 @media print{#filme,#pausa,#topo,.topo,.capa p,.texto nav{display:none}.leitura{border:0}.capa,.topo{position:static}}
@@ -173,13 +174,14 @@ article{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,66ch);ju
 @keyframes pendura{from{transform:translateY(90px) rotate(12deg);opacity:0}}}
 @media print{#chapas{display:none}}
 </style><script>
-// é de noite em Aljustrel? (nascer e pôr do sol calculados para o dia de hoje; ?dia e ?noite no endereço servem para espreitar)
-function noite(d=new Date()){
+// dia, tarde (sol baixo, da 1h45 antes do pôr do sol) ou noite em Aljustrel, pelo nascer e pôr do sol de hoje; ?dia, ?tarde e ?noite no endereço servem para espreitar
+function fase(d=new Date()){
   const r=Math.PI/180,lat=37.88,lon=-8.160,n=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5,dec=-23.440*r*Math.cos(2*Math.PI/365*(n+10)),b=2*Math.PI*(n-81)/364
   const meio=12-lon/15-(9.870*Math.sin(2*b)-7.530*Math.cos(b)-1.500*Math.sin(b))/60,meia=Math.acos((Math.sin(-.833*r)-Math.sin(lat*r)*Math.sin(dec))/(Math.cos(lat*r)*Math.cos(dec)))/r/15
-  return Math.abs(d.getUTCHours()+d.getUTCMinutes()/60-meio)>meia
+  const h=d.getUTCHours()+d.getUTCMinutes()/60-meio
+  return Math.abs(h)>meia?'noite':h>meia-1.75?'tarde':'dia'
 }
-const ver=location.search.slice(1),escurece=()=>document.documentElement.classList.toggle('noite',ver=='noite'||ver!='dia'&&noite())
+const ver=location.search.slice(1),escurece=()=>{const f=['dia','tarde','noite'].includes(ver)?ver:fase();for(const c of['tarde','noite'])document.documentElement.classList.toggle(c,f==c)}
 escurece()
 </script></head><body>
 <div id="catalogo">
