@@ -55,3 +55,9 @@ def test_backoffice_pede_autenticacao(client):
     assert client.get(ADMIN_URL).status_code in (401, 403)
     assert client.post(f"{ADMIN_URL}/1", json={"aprovado": True}).status_code in (401, 403)
     assert client.delete(f"{ADMIN_URL}/1").status_code in (401, 403)
+
+
+def test_apagar_a_ultima_chapa_liberta_o_numero():
+    cid = admin_store.add_chapa("lavai", "Teste", "teste")
+    admin_store.delete_chapa(cid)
+    assert admin_store.add_chapa("lavai", "Maria", "olá") == cid

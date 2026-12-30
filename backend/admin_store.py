@@ -1676,7 +1676,8 @@ def add_chapa(historia: str, nome: str, texto: str) -> int | None:
         if pendentes >= CHAPAS_MAX_PENDENTES:
             return None
         cur = conn.execute(
-            "INSERT INTO chapas (historia, nome, texto, created_at) VALUES (?, ?, ?, ?)",
+            # número seguinte ao maior que existe: apagar a última chapa liberta o número dela
+            "INSERT INTO chapas (id, historia, nome, texto, created_at) SELECT COALESCE(MAX(id), 0) + 1, ?, ?, ?, ? FROM chapas",
             (historia, nome, texto, _now()),
         )
         conn.commit()

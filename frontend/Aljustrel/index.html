@@ -300,14 +300,14 @@ function acerta(){
 }
 acerta();setInterval(acerta,5e3)
 // portas: de vez em quando abre uma ao acaso, com uma cena ao acaso; nenhuma cena se repete antes de passarem as outras
-const sorte=n=>Math.floor(Math.random()*n);let saco=[]
+const sorte=n=>Math.floor(Math.random()*n);let saco=[],ultima
 function abre(){
   const noite=document.documentElement.classList.contains('noite'),T=[...document.querySelectorAll('.perto .porta')].filter(p=>p.getClientRects().length),P=T.filter(p=>!p.style.animation)
   setTimeout(abre,noite?9e3+sorte(9e3):2e3+sorte(3500))
   if(!P.length||T.length-P.length>1||parada||document.hidden)return
   let cenas=saco.filter(c=>!noite||['ele','sai','bichano'].includes(c))
-  if(!cenas.length){saco='ela,ele,sai,bichano,pinta,espreita,tapete'.split(',');cenas=saco.filter(c=>!noite||['ele','sai','bichano'].includes(c))}
-  const p=P[sorte(P.length)],c=cenas[sorte(cenas.length)];saco=saco.filter(x=>x!=c)
+  if(!cenas.length){saco='ela,ele,sai,bichano,pinta,espreita,tapete'.split(',').filter(c=>c!=ultima);cenas=saco.filter(c=>!noite||['ele','sai','bichano'].includes(c))}
+  const p=P[sorte(P.length)],c=cenas[sorte(cenas.length)];saco=saco.filter(x=>x!=c);ultima=c
   p.className='porta p-'+c
   setTimeout(()=>{p.style.animation=`abre${sorte(4)} ${6+sorte(4)}s step-end`},500)   // dá tempo à imagem de chegar
   p.onanimationend=()=>{p.style.animation=''}

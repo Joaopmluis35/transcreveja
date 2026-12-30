@@ -490,7 +490,7 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   página se os turnos puserem gente a mais. Com «reduzir movimento» só aparece a figura do dia.
   **Casas com vida (30/12):** `.casario.larga` (computador) e `.casario.alta` (até 560 px) põem por cima da imagem da vila portas que abrem, fumo em CSS e quem mora na
   rua (`vivo-arco`, `vivo-velhota`, `vivo-mineiro`; no telemóvel `vivo-subida`). As posições vêm do próprio desenho da vila: se a vila mudar, gerar tudo outra vez.
-  As portas abrem ao acaso (`abre()`, no máximo duas de cada vez) com uma de sete cenas (classes `p-<cena>`); à noite abrem menos. O homem da viola muda de sítio conforme o dia (`.s0`…`.s6 .toca`).
+  As portas abrem ao acaso (`abre()`, no máximo duas de cada vez) com uma de sete cenas (classes `p-<cena>`), nunca a mesma duas vezes seguidas; à noite abrem menos. Apagar a última chapa liberta o número dela. O homem da viola muda de sítio conforme o dia (`.s0`…`.s6 .toca`).
   Os textos são iguais aos PDF, sem correções: as falas, versos e assinaturas em linhas separadas no PDF também o estão na página.
   **Histórias animadas (30/12):** ao abrir uma história, a capa ganha vida com um filme curto sem som (`capas/<id>.mp4`, ~250 KB, só se descarrega nessa altura). Há um só `<video>` na
   página, com botão de pausa; pára quando a capa sai do ecrã e não toca com «reduzir movimento». Na vila rodam as velas do moinho e um grupo de mineiros entra na mina (`vivo-turno`, `vivo-boca`).
