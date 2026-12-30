@@ -118,7 +118,7 @@ def main() -> int:
 
     # Página /Aljustrel: todas as capas, letras e PDF apontam para ficheiros que existem.
     aljustrel = (FRONTEND / "Aljustrel" / "index.html").read_text(encoding="utf-8")
-    for ref in sorted(set(re.findall(r'/Aljustrel/[^")]+', aljustrel))) or ["/Aljustrel/(sem ficheiros)"]:
+    for ref in sorted(set(re.findall(r'/Aljustrel/[^")?]+', aljustrel))) or ["/Aljustrel/(sem ficheiros)"]:
         if not (FRONTEND / ref.lstrip("/")).is_file():
             errors.append(f"/Aljustrel: missing file {ref}")
 

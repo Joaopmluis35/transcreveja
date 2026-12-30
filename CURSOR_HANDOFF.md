@@ -481,9 +481,12 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   descarregar. É independente do site (sem cabeçalho, cookies nem CSS do site), com `noindex` e fora do sitemap e dos menus. `/aljustrel` também abre (rewrite no `vercel.json`).
   `frontend/Aljustrel/` é gerada por um guião fora deste repositório: **não editar à mão**, porque a próxima geração apaga as mudanças. Os PDF estão sem os dados de autor do ficheiro.
   O `frontend_smoke_test.py` confirma que todas as capas, letras e PDF existem.
-  Por baixo de cada capa há só dois botões, «Ler» (abre a história) e «PDF» (descarrega); o «Ver PDF» está dentro da história.
+  Por baixo de cada capa há «Ler» (abre a história), «PDF» (descarrega) e um olho (abre o PDF noutro separador); o «Ver PDF» está dentro da história.
   **Animação e hora:** os bonecos são tiras de 8 desenhos (`imagens/vivo-*.webp`) movidas só com CSS e param fora do ecrã, com o botão de pausa ou com «reduzir movimento». O relógio
   da igreja marca a hora de Lisboa e a página fica de noite entre o pôr e o nascer do sol em Aljustrel (calculado na página; `?dia` e `?noite` no endereço servem para espreitar).
+  **Histórias animadas (30/12):** ao abrir uma história, a capa ganha vida com um filme curto sem som (`capas/<id>.mp4`, ~250 KB, só se descarrega nessa altura). Há um só `<video>` na
+  página, com botão de pausa; pára quando a capa sai do ecrã e não toca com «reduzir movimento». Na vila rodam as velas do moinho e um grupo de mineiros entra na mina (`vivo-turno`, `vivo-boca`).
+  As imagens e os filmes levam `?v=` com a soma do ficheiro.
   **Título e autor:** o título é uma imagem (`titulo.webp`; `titulo-alto.webp` no telemóvel), com o nome no `alt`. O autor aparece em três bonecos: `vivo-fato`, `vivo-viola` e `vivo-escritor`.
   **Contador de visitas:** `/api/aljustrel/visitas` (POST soma 1, GET só lê), na tabela `contadores`: guarda só o número, sem dados de quem visita. Conta uma vez por separador
   (`sessionStorage`), ignora robôs e tem limite de 60 pedidos por hora por pessoa. Se a API não responder, o contador não aparece. Testes em `tests/test_aljustrel_contador.py`.
