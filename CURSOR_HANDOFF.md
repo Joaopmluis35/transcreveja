@@ -496,6 +496,7 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   **Quadro das chapas (comentários, 30/12):** no fim de cada história e no fundo da mina. `POST /api/aljustrel/chapas` (origem do site, campo-isco, nome até 30
   e texto até 220 caracteres, 5 por hora por pessoa, no máximo 200 por aprovar) grava na tabela `chapas` e avisa por email; `GET` devolve só as aprovadas. Aprovar,
   esconder e apagar: backoffice → Marketing → «Chapas de Aljustrel» (`/api/admin/chapas[/{id}]`, editor; `backoffice-marketing.js?v=5`, mesma lista das opiniões).
+  Atalho «Ver e deixar comentários» no cimo e «Comentar» em cada livro e em cada história.
   Na página tudo entra com `textContent`; sem API o quadro não aparece. Descrito em `privacidade.html`. Testes em `tests/test_aljustrel_chapas.py`.
 - **Página `/excel` (27/12, Claude)**: grelha de pontuação de poker de dados, para abrir pelo link (`noindex`, fora do sitemap e dos
   menus). `frontend/excel/index.html` é independente (sem cabeçalho, cookies, CSS nem link do site, a pedido do dono); os pontos são lidos da tabela
