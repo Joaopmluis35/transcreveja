@@ -486,6 +486,8 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   da igreja marca a hora de Lisboa e a página fica de noite entre o pôr e o nascer do sol em Aljustrel (calculado na página; a partir de 1h45 antes do pôr do sol mostra o fim de tarde, com o sol baixo; `?dia`, `?tarde` e `?noite` no endereço servem para espreitar).
   **Um dia, uma história (30/12):** na rua passa uma figura diferente em cada dia da semana (hora de Lisboa): domingo `derby`, segunda `rosinha`, terça `carnaval`, quarta `mercado`, quinta `pota`,
   sexta `levar`, sábado `avelinos` (`vivo-<nome>.webp`, só se descarrega a do dia). Classes `s0`…`s6` no `<html>`; para espreitar: `?terca`, ou `?terca&noite`.
+  Quem passa na rua anda por turnos numa volta de 112 s (56 s no telemóvel): de dia uma figura de cada vez, à noite duas; os mineiros a caminho da mina nunca param. O guião recusa-se a gerar a
+  página se os turnos puserem gente a mais. Com «reduzir movimento» só aparece a figura do dia.
   **Histórias animadas (30/12):** ao abrir uma história, a capa ganha vida com um filme curto sem som (`capas/<id>.mp4`, ~250 KB, só se descarrega nessa altura). Há um só `<video>` na
   página, com botão de pausa; pára quando a capa sai do ecrã e não toca com «reduzir movimento». Na vila rodam as velas do moinho e um grupo de mineiros entra na mina (`vivo-turno`, `vivo-boca`).
   As imagens e os filmes levam `?v=` com a soma do ficheiro.
