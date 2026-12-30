@@ -488,6 +488,8 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   sexta `levar`, sábado `avelinos` (`vivo-<nome>.webp`, só se descarrega a do dia). Classes `s0`…`s6` no `<html>`; para espreitar: `?terca`, ou `?terca&noite`.
   Quem passa na rua anda por turnos numa volta de 112 s (56 s no telemóvel): de dia uma figura de cada vez, à noite duas; os mineiros a caminho da mina nunca param. O guião recusa-se a gerar a
   página se os turnos puserem gente a mais. Com «reduzir movimento» só aparece a figura do dia.
+  **Casas com vida (30/12):** `.casario.larga` (computador) e `.casario.alta` (até 560 px) põem por cima da imagem da vila portas que abrem (`vivo-ela`, `vivo-ele`), fumo em CSS e quem mora na
+  rua (`vivo-arco`, `vivo-velhota`, `vivo-mineiro`; no telemóvel `vivo-subida`). As posições vêm do próprio desenho da vila: se a vila mudar, gerar tudo outra vez.
   **Histórias animadas (30/12):** ao abrir uma história, a capa ganha vida com um filme curto sem som (`capas/<id>.mp4`, ~250 KB, só se descarrega nessa altura). Há um só `<video>` na
   página, com botão de pausa; pára quando a capa sai do ecrã e não toca com «reduzir movimento». Na vila rodam as velas do moinho e um grupo de mineiros entra na mina (`vivo-turno`, `vivo-boca`).
   As imagens e os filmes levam `?v=` com a soma do ficheiro.
