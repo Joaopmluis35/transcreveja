@@ -641,6 +641,28 @@ def admin_testemunho_delete(request: Request, testimonial_id: int):
     return {"ok": True}
 
 
+@router.get("/chapas")
+def admin_chapas(request: Request):
+    store.require_role(getattr(request.state, "admin_session", None), "viewer")
+    return {"items": store.list_chapas()}
+
+
+@router.post("/chapas/{chapa_id}")
+def admin_chapa_approve(request: Request, chapa_id: int, body: TestimonialApproveRequest):
+    store.require_role(getattr(request.state, "admin_session", None), "editor")
+    store.set_chapa_approved(chapa_id, body.aprovado)
+    store.log_audit(_actor(request), "chapa_approve" if body.aprovado else "chapa_hide", str(chapa_id))
+    return {"ok": True}
+
+
+@router.delete("/chapas/{chapa_id}")
+def admin_chapa_delete(request: Request, chapa_id: int):
+    store.require_role(getattr(request.state, "admin_session", None), "editor")
+    store.delete_chapa(chapa_id)
+    store.log_audit(_actor(request), "chapa_delete", str(chapa_id))
+    return {"ok": True}
+
+
 # Chave do Claude: sessão com papel próprio (nível 0), que só abre o relatório de marketing.
 CLAUDE_KEY_USER = "claude-leitura"
 CLAUDE_KEY_DAYS = 180

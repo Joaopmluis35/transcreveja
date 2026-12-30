@@ -2696,6 +2696,51 @@ def public_suggestion(request: Request, body: SuggestionRequest):
     return {"ok": True, "id": sid, "source": source or "suggestion"}
 
 
+class ChapaRequest(BaseModel):
+    historia: str = Field("", pattern=r"^[a-z0-9-]{0,40}$")  # vazio = quadro do fundo da mina
+    nome: str = Field(max_length=30)
+    texto: str = Field(max_length=220)
+    honeypot: str = Field("", max_length=200)
+
+
+@app.get("/api/aljustrel/chapas")
+def aljustrel_chapas():
+    """Comentários da página /Aljustrel já aprovados no backoffice."""
+    items = admin_store.list_chapas(approved_only=True)
+    return {"items": [{k: i[k] for k in ("id", "historia", "nome", "texto")} for i in items]}
+
+
+@app.post("/api/aljustrel/chapas")
+def aljustrel_nova_chapa(request: Request, body: ChapaRequest):
+    if not origin_is_allowed(request, ALLOWED_ORIGINS):
+        raise HTTPException(status_code=403, detail="Origem não autorizada.")
+    # Honeypot: bots que preenchem o campo oculto recebem sucesso falso.
+    if body.honeypot.strip():
+        return {"id": 0}
+    nome, texto = " ".join(body.nome.split()), body.texto.strip()
+    if not nome or not texto:
+        raise HTTPException(status_code=400, detail="Falta o nome ou a mensagem.")
+    enforce_rate_limit(request, "aljustrel-chapas", 5, 3600)
+    chapa_id = admin_store.add_chapa(body.historia, nome, texto)
+    if chapa_id is None:
+        raise HTTPException(status_code=503, detail="O quadro está cheio de chapas por aprovar. Tente mais tarde.")
+
+    def _notify() -> None:
+        from email_notify import send_notification_email
+
+        ok, err = send_notification_email(
+            f"{nome} escreveu na página Histórias de Aljustrel (história: {body.historia or 'fundo da mina'}):\n\n"
+            f"{texto}\n\nSó aparece no site depois de aprovares: backoffice → Marketing → Chapas de Aljustrel.",
+            f"Nova chapa nº {chapa_id} em Aljustrel",
+            kind="chapa",
+        )
+        if not ok:
+            logger.warning("Falha email chapa #%s: %s", chapa_id, err)
+
+    _run_in_background(_notify)
+    return {"id": chapa_id}
+
+
 @app.get("/api/testimonials")
 def public_testimonials(lang: str = "pt"):
     """Opiniões aprovadas no backoffice, para a página inicial (só nome, texto e estrelas)."""

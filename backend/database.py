@@ -345,6 +345,18 @@ def criar_base() -> None:
             )
         """)
 
+        # Comentários da página /Aljustrel («chapas»); só aparecem depois de aprovados no backoffice.
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS chapas (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                historia TEXT NOT NULL,
+                nome TEXT NOT NULL,
+                texto TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                aprovado INTEGER DEFAULT 0
+            )
+        """)
+
         cur.execute("""
             CREATE TABLE IF NOT EXISTS audit_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,

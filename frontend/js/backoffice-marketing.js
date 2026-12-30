@@ -209,12 +209,12 @@
     }
   }
 
-  async function testimonialsCall(path, opts) {
-    var res = await fetch(apiBase() + "/api/admin/testemunhos" + path, Object.assign({
+  async function moderationCall(path, opts) {
+    var res = await fetch(apiBase() + "/api/admin" + path, Object.assign({
       headers: Object.assign({ "Content-Type": "application/json" }, global.OuviescreviAPI.adminAuthHeaders()),
     }, opts || {}));
     var data = await res.json();
-    if (!res.ok) throw new Error((data && data.detail) || "Erro nas opiniões.");
+    if (!res.ok) throw new Error((data && data.detail) || "Erro nas mensagens.");
     return data;
   }
 
@@ -222,21 +222,36 @@
     var b = document.createElement("button");
     b.type = "button";
     b.className = "oe-admin-btn " + (primary ? "oe-admin-btn--primary" : "oe-admin-btn--secondary");
+    b.style.width = "auto";
     b.textContent = label;
     b.addEventListener("click", onClick);
     return b;
   }
 
-  async function loadTestimonials() {
-    var box = $("mktTestemunhos");
+  var MODERATION = [
+    {
+      box: "mktTestemunhos", path: "/testemunhos",
+      empty: "Ainda não há opiniões. Aparecem aqui quando alguém dá 4–5 estrelas e autoriza.",
+      text: function (it) { return "★".repeat(it.rating) + " «" + it.texto + "» — " + (it.nome || "sem nome"); },
+    },
+    {
+      box: "mktChapas", path: "/chapas",
+      empty: "Ainda não há chapas.",
+      text: function (it) { return "Nº " + it.id + " «" + it.texto + "» — " + it.nome + ", em " + (it.historia || "fundo da mina"); },
+    },
+  ];
+
+  // Lista de mensagens do público para mostrar, esconder ou apagar.
+  async function loadModeration(cfg) {
+    var box = $(cfg.box);
     if (!box) return;
     try {
-      var items = (await testimonialsCall("")).items || [];
+      var items = (await moderationCall(cfg.path)).items || [];
       box.innerHTML = "";
       if (!items.length) {
         var p = document.createElement("p");
         p.className = "oe-admin-empty";
-        p.textContent = "Ainda não há opiniões. Aparecem aqui quando alguém dá 4–5 estrelas e autoriza.";
+        p.textContent = cfg.empty;
         box.appendChild(p);
         return;
       }
@@ -245,26 +260,26 @@
         row.style.cssText = "border-bottom:1px solid rgba(127,127,127,.25);padding:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center";
         var txt = document.createElement("div");
         txt.style.flex = "1 1 320px";
-        txt.textContent = "★".repeat(it.rating) + " «" + it.texto + "» — " + (it.nome || "sem nome") +
+        txt.textContent = cfg.text(it) +
           " (" + String(it.created_at || "").slice(0, 10) + (it.aprovado ? ", no site" : "") + ")";
         row.appendChild(txt);
         row.appendChild(button(it.aprovado ? "Tirar do site" : "Mostrar no site", !it.aprovado, async function () {
           try {
-            await testimonialsCall("/" + it.id, { method: "POST", body: JSON.stringify({ aprovado: !it.aprovado }) });
-            loadTestimonials();
+            await moderationCall(cfg.path + "/" + it.id, { method: "POST", body: JSON.stringify({ aprovado: !it.aprovado }) });
+            loadModeration(cfg);
           } catch (err) { toast(err.message, "error"); }
         }));
         row.appendChild(button("Apagar", false, async function () {
-          if (!global.confirm("Apagar esta opinião?")) return;
+          if (!global.confirm("Apagar esta mensagem? Não dá para recuperar.")) return;
           try {
-            await testimonialsCall("/" + it.id, { method: "DELETE" });
-            loadTestimonials();
+            await moderationCall(cfg.path + "/" + it.id, { method: "DELETE" });
+            loadModeration(cfg);
           } catch (err) { toast(err.message, "error"); }
         }));
         box.appendChild(row);
       });
     } catch (err) {
-      toast(err.message || "Erro nas opiniões.", "error");
+      toast(err.message || "Erro nas mensagens.", "error");
     }
   }
 
@@ -272,7 +287,7 @@
     if (tab !== "marketing") return;
     renderLinks();
     load();
-    loadTestimonials();
+    MODERATION.forEach(loadModeration);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

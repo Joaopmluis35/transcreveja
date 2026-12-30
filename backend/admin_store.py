@@ -1665,6 +1665,54 @@ def delete_testimonial(testimonial_id: int) -> None:
         conn.close()
 
 
+CHAPAS_MAX_PENDENTES = 200
+
+
+def add_chapa(historia: str, nome: str, texto: str) -> int | None:
+    """Guarda um comentário por aprovar. Devolve None se já houver demasiados à espera (abuso)."""
+    conn = get_connection()
+    try:
+        pendentes = conn.execute("SELECT COUNT(*) FROM chapas WHERE aprovado = 0").fetchone()[0]
+        if pendentes >= CHAPAS_MAX_PENDENTES:
+            return None
+        cur = conn.execute(
+            "INSERT INTO chapas (historia, nome, texto, created_at) VALUES (?, ?, ?, ?)",
+            (historia, nome, texto, _now()),
+        )
+        conn.commit()
+        return int(cur.lastrowid)
+    finally:
+        conn.close()
+
+
+def list_chapas(approved_only: bool = False) -> list[dict]:
+    # shortcut: só as 300 mais recentes, separadas por história na página; paginar se passarem disso
+    conn = get_connection()
+    try:
+        where = "WHERE aprovado = 1" if approved_only else ""
+        return [row_to_dict(r) for r in conn.execute(f"SELECT * FROM chapas {where} ORDER BY id DESC LIMIT 300").fetchall()]
+    finally:
+        conn.close()
+
+
+def set_chapa_approved(chapa_id: int, approved: bool) -> None:
+    conn = get_connection()
+    try:
+        conn.execute("UPDATE chapas SET aprovado = ? WHERE id = ?", (1 if approved else 0, chapa_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def delete_chapa(chapa_id: int) -> None:
+    conn = get_connection()
+    try:
+        conn.execute("DELETE FROM chapas WHERE id = ?", (chapa_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def save_ai_insights(
     suggestions: list[dict],
     *,
