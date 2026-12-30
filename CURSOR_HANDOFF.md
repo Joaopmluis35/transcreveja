@@ -488,6 +488,8 @@ O Cursor e o Claude Code podem trabalhar neste repositório: antes de mexer, `gi
   página, com botão de pausa; pára quando a capa sai do ecrã e não toca com «reduzir movimento». Na vila rodam as velas do moinho e um grupo de mineiros entra na mina (`vivo-turno`, `vivo-boca`).
   As imagens e os filmes levam `?v=` com a soma do ficheiro.
   **Secções e profundidade (30/12):** as cinco secções do cimo são botões com seta. Por baixo da jaula, um mostrador vai de 0 a 360 m conforme se desce (`FUNDO` no guião; valor por confirmar).
+  **Leitura e partilha (30/12):** no cimo de cada história há A−/A+ (quatro tamanhos) e «Partilhar» (partilha do aparelho, ou copia o endereço no computador). As capas lidas ganham «Lida» e o cimo propõe
+  «Continuar a ler» ou «Ler a seguir»: fica só no aparelho (`localStorage.aljustrel`), nada vai para o servidor. A imagem do link partilhado é `imagens/partilha.jpg` (1200×630).
   **Título e autor:** o título é uma imagem (`titulo.webp`; `titulo-alto.webp` no telemóvel), com o nome no `alt`. O autor aparece em três bonecos: `vivo-fato`, `vivo-viola` e `vivo-escritor`.
   **Contador de visitas:** `/api/aljustrel/visitas` (POST soma 1, GET só lê), na tabela `contadores`: guarda só o número, sem dados de quem visita. Conta uma vez por separador
   (`sessionStorage`), ignora robôs e tem limite de 60 pedidos por hora por pessoa. Se a API não responder, o contador não aparece. Testes em `tests/test_aljustrel_contador.py`.
